@@ -1,7 +1,7 @@
 :root {
   --bg-gradient: linear-gradient(135deg, #c3cfe2 0%, #c5f9e8 100%);
-  --glass-bg: rgba(255, 255, 255, 0.4);
-  --glass-border: rgba(255, 255, 255, 0.5);
+  --glass-bg: rgba(255, 255, 255, 0.42);
+  --glass-border: rgba(255, 255, 255, 0.65);
   --text-color: #1c1c1e;
   --accent-color: #007aff;
 }
@@ -10,7 +10,7 @@
   box-sizing: border-box;
   margin: 0;
   padding: 0;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -19,10 +19,9 @@ body {
   background-attachment: fixed;
   min-height: 100vh;
   color: var(--text-color);
-  padding: 10px;
+  padding: 12px;
 }
 
-/* iOS Safe Area Integration */
 .status-bar-spacer {
   height: env(safe-area-inset-top, 20px);
   width: 100%;
@@ -31,19 +30,21 @@ body {
 .app-container {
   max-width: 500px;
   margin: 0 auto;
-  padding-bottom: calc(95px + env(safe-area-inset-bottom, 20px));
+  padding-bottom: calc(110px + env(safe-area-inset-bottom, 20px));
 }
 
-/* Liquid Glass Card Stil */
+/* Liquid Glass Card */
 .glass-card {
   background: var(--glass-bg);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
   border: 1px solid var(--glass-border);
-  border-radius: 20px;
+  border-radius: 22px;
   padding: 20px;
-  margin-bottom: 15px;
-  box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.08);
+  margin-bottom: 16px;
+  box-shadow:
+    0 10px 30px rgba(31, 38, 135, 0.08),
+    inset 0 1px 1px rgba(255, 255, 255, 0.8);
 }
 
 header h1 {
@@ -68,48 +69,49 @@ h2 {
 .glass-button {
   width: 100%;
   padding: 14px;
-  border-radius: 12px;
+  border-radius: 14px;
   border: 1px solid var(--glass-border);
   font-size: 16px;
   margin-bottom: 10px;
   outline: none;
-  transition: all 0.2s ease;
+  transition: transform 0.15s ease, background 0.2s ease;
 }
 
 .glass-input {
-  background: rgba(255, 255, 255, 0.5);
+  background: rgba(255, 255, 255, 0.55);
   color: var(--text-color);
 }
 
 .glass-textarea {
   resize: none;
-  height: auto;
 }
 
 .glass-button {
-  background: rgba(255, 255, 255, 0.7);
+  background: rgba(255, 255, 255, 0.65);
   color: var(--accent-color);
   font-weight: 600;
   cursor: pointer;
   text-align: center;
   text-decoration: none;
   display: inline-block;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
 }
 
 .glass-button:active {
-  transform: scale(0.98);
-  background: rgba(255, 255, 255, 0.4);
+  transform: scale(0.97);
 }
 
 .glass-button.primary {
-  background: var(--accent-color);
+  background: linear-gradient(180deg, #1a88ff 0%, #007aff 100%);
   color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  box-shadow: 0 6px 16px rgba(0, 122, 255, 0.25);
 }
 
 .health-btn {
-  background: rgba(255, 45, 85, 0.2);
+  background: rgba(255, 45, 85, 0.18);
   color: #ff2d55;
-  border-color: rgba(255, 45, 85, 0.3);
+  border-color: rgba(255, 45, 85, 0.35);
 }
 
 .text-center {
@@ -122,13 +124,13 @@ h2 {
   opacity: 0.8;
 }
 
-/* iOS Segmented Control / Tabs */
+/* Segmented Control (Medikamente / Impfpass) */
 .tab-bar {
   display: flex;
-  background: rgba(255, 255, 255, 0.3);
+  background: rgba(255, 255, 255, 0.35);
   padding: 4px;
-  border-radius: 12px;
-  margin-bottom: 20px;
+  border-radius: 14px;
+  margin-bottom: 18px;
   border: 1px solid var(--glass-border);
 }
 
@@ -140,14 +142,13 @@ h2 {
   font-size: 15px;
   font-weight: 600;
   color: var(--text-color);
-  border-radius: 9px;
+  border-radius: 10px;
   cursor: pointer;
-  transition: all 0.2s ease;
 }
 
 .tab-button.active {
-  background: rgba(255, 255, 255, 0.7);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  background: rgba(255, 255, 255, 0.85);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
 }
 
 .file-picker-wrapper {
@@ -161,7 +162,7 @@ h2 {
   font-size: 13px;
 }
 
-/* Dokumenten Grid & Karten */
+/* Dokumente & Timeline */
 .document-grid {
   display: grid;
   grid-template-columns: 1fr;
@@ -171,9 +172,9 @@ h2 {
 }
 
 .doc-card {
-  background: rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.3);
   border: 1px solid var(--glass-border);
-  border-radius: 14px;
+  border-radius: 16px;
   padding: 15px;
   display: flex;
   flex-direction: column;
@@ -237,7 +238,6 @@ h2 {
   margin-top: 5px;
 }
 
-/* Timeline Container */
 .timeline-container {
   max-height: 400px;
   overflow-y: auto;
@@ -257,10 +257,9 @@ h2 {
   top: 0;
   bottom: 0;
   width: 2px;
-  background: rgba(255, 255, 255, 0.3);
+  background: rgba(255, 255, 255, 0.4);
 }
 
-/* Heute-Linie */
 .today-line {
   position: relative;
   display: flex;
@@ -282,7 +281,6 @@ h2 {
   border-radius: 20px;
   font-size: 12px;
   font-weight: bold;
-  box-shadow: 0 4px 10px rgba(0, 122, 255, 0.3);
 }
 
 .today-line::after {
@@ -291,7 +289,6 @@ h2 {
   border-bottom: 2px dashed #007aff;
 }
 
-/* Einzelner Timeline Eintrag */
 .timeline-item {
   position: relative;
   display: flex;
@@ -307,28 +304,23 @@ h2 {
   background: #fff;
   margin-left: 19px;
   margin-top: 6px;
-  box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.2);
   flex-shrink: 0;
 }
 
 .timeline-item.past .timeline-badge {
   background: #ff3b30;
-  box-shadow: 0 0 0 4px rgba(255, 59, 48, 0.2);
 }
 
 .timeline-item.future .timeline-badge {
   background: #34c759;
-  box-shadow: 0 0 0 4px rgba(52, 199, 89, 0.2);
 }
 
 .timeline-content {
-  background: rgba(255, 255, 255, 0.25);
-  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: rgba(255, 255, 255, 0.35);
+  border: 1px solid var(--glass-border);
   border-radius: 14px;
   padding: 12px 16px;
   flex-grow: 1;
-  display: flex;
-  flex-direction: column;
 }
 
 .timeline-content-wrapper {
@@ -342,21 +334,14 @@ h2 {
 .timeline-info h3 {
   font-size: 16px;
   font-weight: 600;
-  color: var(--text-color);
-  cursor: pointer;
-}
-
-.timeline-info h3:active {
-  opacity: 0.6;
 }
 
 .timeline-date {
   font-size: 13px;
   font-weight: bold;
-  cursor: pointer;
   padding: 4px 8px;
   border-radius: 6px;
-  background: rgba(255, 255, 255, 0.4);
+  background: rgba(255, 255, 255, 0.5);
 }
 
 .timeline-item.past .timeline-date {
@@ -365,10 +350,6 @@ h2 {
 
 .timeline-item.future .timeline-date {
   color: #34c759;
-}
-
-.timeline-date:active {
-  background: rgba(255, 255, 255, 0.7);
 }
 
 .btn-timeline-delete {
@@ -380,87 +361,141 @@ h2 {
   padding: 5px 10px;
   cursor: pointer;
 }
-
-.timeline-extra-info {
-  margin-top: 10px;
-  padding-top: 10px;
-  border-top: 1px solid rgba(255, 255, 255, 0.2);
-  display: none;
-  width: 100%;
-}
-
-.timeline-extra-info.show {
-  display: block;
-}
-
-.inline-edit-notes {
-  width: 100%;
-  background: rgba(255, 255, 255, 0.4);
-  border: 1px solid var(--glass-border);
-  border-radius: 8px;
-  padding: 8px;
-  font-size: 14px;
-  color: var(--text-color);
-  margin-bottom: 8px;
-}
-
-.btn-info-toggle {
-  background: rgba(255, 255, 255, 0.4);
-  border: 1px solid var(--glass-border);
-  border-radius: 50%;
-  width: 26px;
-  height: 26px;
-  font-size: 14px;
-  font-weight: bold;
-  color: var(--accent-color);
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.card-status-container {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-top: 8px;
-  font-size: 12px;
-}
-
-.card-badge {
-  padding: 3px 8px;
-  border-radius: 10px;
-  font-weight: bold;
-  color: white;
-  cursor: pointer;
-}
-
-.card-badge.valid {
-  background-color: #34c759;
-}
-
-.card-badge.expired {
-  background-color: #ff3b30;
-}
-
-/* Arztpraxen Liste */
+/* ================= ÄRZTE-KARTEN, GESUNDHEITSKARTE & SWIPE-TO-DELETE ================= */
 .praxis-grid {
-  display: grid;
-  grid-template-columns: 1fr;
+  display: flex;
+  flex-direction: column;
   gap: 12px;
 }
 
-.praxis-card {
-  background: rgba(255, 255, 255, 0.3);
+.swipe-item-wrapper {
+  position: relative;
+  overflow: hidden;
+  border-radius: 18px;
+}
+
+.swipe-delete-action {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 85px;
+  background: #ff3b30;
+  color: #fff;
+  font-weight: 600;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0 18px 18px 0;
+  cursor: pointer;
+}
+
+.praxis-card-modern {
+  position: relative;
+  z-index: 2;
+  background: rgba(255, 255, 255, 0.65);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
   border: 1px solid var(--glass-border);
-  border-radius: 14px;
-  padding: 14px;
+  border-radius: 18px;
+  padding: 14px 16px;
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 12px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
 }
 
-/* ================= APP VIEWS & FESTE TAB-LEISTE ================= */
+.praxis-main-info {
+  flex: 1;
+  cursor: pointer;
+}
+
+.praxis-title-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.praxis-title-row h3 {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.praxis-fach-tag {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 8px;
+  background: rgba(0, 122, 255, 0.12);
+  color: var(--accent-color);
+}
+
+.praxis-phone-link {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--accent-color);
+  font-weight: 500;
+  margin-bottom: 8px;
+}
+
+/* Gesundheitskarten-Status (Grün / Rot) */
+.gk-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 10px;
+}
+
+.gk-valid {
+  background: rgba(52, 199, 89, 0.18);
+  color: #1f8b3c;
+  border: 1px solid rgba(52, 199, 89, 0.4);
+}
+
+.gk-expired {
+  background: rgba(255, 59, 48, 0.16);
+  color: #d6281e;
+  border: 1px solid rgba(255, 59, 48, 0.4);
+}
+
+.praxis-actions-col {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.mini-glass-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  border: 1px solid var(--glass-border);
+  background: rgba(255, 255, 255, 0.7);
+  color: var(--accent-color);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.mini-glass-btn.check-btn {
+  color: #28a745;
+}
+
+.mini-glass-btn:active {
+  transform: scale(0.92);
+}
+
+/* ================= SCHWEBENDE LIQUID GLASS DOCK (1-KLICK) ================= */
 .app-view {
   display: none;
 }
@@ -473,47 +508,63 @@ h2 {
   display: none !important;
 }
 
-.bottom-nav {
+.liquid-dock {
   position: fixed;
-  bottom: 0;
-  left: 0;
-  right: 0;
+  bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  left: 50%;
+  transform: translateX(-50%);
+  width: calc(100% - 28px);
+  max-width: 470px;
   display: flex;
-  justify-content: space-around;
+  justify-content: space-between;
   align-items: center;
-  background: rgba(255, 255, 255, 0.75);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border-top: 1px solid var(--glass-border);
-  padding: 10px 5px calc(10px + env(safe-area-inset-bottom, 0px));
+  padding: 6px;
+  border-radius: 28px;
+  background: rgba(255, 255, 255, 0.48);
+  backdrop-filter: blur(30px) saturate(200%);
+  -webkit-backdrop-filter: blur(30px) saturate(200%);
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  box-shadow:
+    0 12px 35px rgba(0, 0, 0, 0.12),
+    inset 0 1px 1px rgba(255, 255, 255, 0.95);
   z-index: 1000;
-  box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.05);
+  touch-action: manipulation;
 }
 
-.nav-item {
-  background: none;
+.dock-item {
+  flex: 1;
   border: none;
-  color: rgba(28, 28, 30, 0.5);
+  background: transparent;
+  border-radius: 22px;
+  padding: 8px 4px;
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
   gap: 4px;
+  color: rgba(28, 28, 30, 0.55);
   font-size: 11px;
-  font-weight: 500;
+  font-weight: 600;
   cursor: pointer;
-  flex: 1;
-  transition: color 0.2s ease, transform 0.1s ease;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: all 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-.nav-item.active {
+.dock-icon {
+  width: 22px;
+  height: 22px;
+}
+
+.dock-item.active {
+  background: rgba(255, 255, 255, 0.85);
   color: var(--accent-color);
-  font-weight: 700;
+  box-shadow:
+    0 4px 12px rgba(0, 0, 0, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 1);
 }
 
-.nav-item:active {
-  transform: scale(0.94);
-}
-
-.nav-icon {
-  font-size: 20px;
+.dock-item:active {
+  transform: scale(0.95);
 }
