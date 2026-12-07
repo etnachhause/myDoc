@@ -5,36 +5,31 @@ if ('serviceWorker' in navigator) {
   });
 }
 
-// --- 2. INDEXEDDB INITIALISIEREN (V3) ---
-let db;
-const dbRequest = indexedDB.open("myDocDatabase", 3);
+// --- 2. APP-START & DATEN LADEN ---
+let isUnlocked = false;
 
-dbRequest.onupgradeneeded = (e) => {
-  db = e.target.result;
-  ["appointments", "documents", "doctors"].forEach(name => {
-    if (!db.objectStoreNames.contains(name)) {
-      db.createObjectStore(name, { keyPath: "id", autoIncrement: true });
-    }
-  });
-};
+window.addEventListener('DOMContentLoaded', () => {
+  const lockBtn = document.getElementById('header-lock-btn');
+  if (lockBtn) {
+    lockBtn.addEventListener('click', handleBiometricTap);
+  }
 
-dbRequest.onsuccess = (e) => {
-  db = e.target.result;
-  if (localStorage.getItem('myDoc_passkey_id')) {
+  // Wenn Biometrie schon eingerichtet ist -> gesperrt starten, sonst Daten direkt anzeigen
+  if (localStorage.getItem('myDoc_bio_id')) {
     lockAppVisuals();
   } else {
+    isUnlocked = true;
     loadAllData();
   }
-};
+});
 
 function loadAllData() {
   if (typeof renderTimeline === 'function') renderTimeline();
   if (typeof renderDocuments === 'function') renderDocuments();
+  if (typeof renderModernPraxen === 'function') renderModernPraxen();
 }
 
-// --- 3. PASSKEY-SCHUTZ (SCHLOSS RECHTS NEBEN myDoc) ---
-let isUnlocked = false;
-
+// --- 3. FACEID / TOUCHID SCHUTZ (ROTES SCHLOSS -> GRÜNES SCHLOSS) ---
 function bufferToBase64(buffer) {
   return btoa(String.fromCharCode(...new Uint8Array(buffer)));
 }
@@ -68,38 +63,47 @@ function updateLockIcon(unlocked) {
 function lockAppVisuals() {
   isUnlocked = false;
   updateLockIcon(false);
+  const mainEl = document.querySelector('main');
+  if (mainEl) mainEl.style.visibility = 'hidden';
 }
 
 function unlockAppVisuals() {
   isUnlocked = true;
   updateLockIcon(true);
+  const mainEl = document.querySelector('main');
+  if (mainEl) mainEl.style.visibility = 'visible';
   loadAllData();
 }
 
-async function handlePasskeyTap() {
-  if (isUnlocked) {
+async function handleBiometricTap() {
+  // Wenn bereits entsperrt -> per Tipp wieder sperren
+  if (isUnlocked && localStorage.getItem('myDoc_bio_id')) {
     lockAppVisuals();
     return;
   }
 
   if (!window.PublicKeyCredential) {
-    alert("Passkeys werden von diesem Browser nicht unterstützt.");
+    unlockAppVisuals();
     return;
   }
 
   const challenge = new Uint8Array(32);
   window.crypto.getRandomValues(challenge);
-  const savedCredId = localStorage.getItem('myDoc_passkey_id');
+  const savedBioId = localStorage.getItem('myDoc_bio_id');
 
   try {
-    if (!savedCredId) {
+    if (!savedBioId) {
+      // Lokale Geräte-Biometrie (FaceID / TouchID) ohne iCloud-Passkey-Dialog einrichten
       const credential = await navigator.credentials.create({
         publicKey: {
           challenge,
-          rp: { name: "myDoc" },
+          rp: {
+            name: "myDoc",
+            id: window.location.hostname
+          },
           user: {
             id: new Uint8Array([1, 2, 3, 4]),
-            name: "mydoc-user",
+            name: "local-device-user",
             displayName: "myDoc"
           },
           pubKeyCredParams: [
@@ -108,6 +112,8 @@ async function handlePasskeyTap() {
           ],
           authenticatorSelection: {
             authenticatorAttachment: "platform",
+            residentKey: "discouraged",
+            requireResidentKey: false,
             userVerification: "required"
           },
           timeout: 60000
@@ -115,16 +121,19 @@ async function handlePasskeyTap() {
       });
 
       if (credential) {
-        localStorage.setItem('myDoc_passkey_id', bufferToBase64(credential.rawId));
+        localStorage.setItem('myDoc_bio_id', bufferToBase64(credential.rawId));
         unlockAppVisuals();
       }
     } else {
+      // Mit FaceID / Fingerabdruck entsperren
       const assertion = await navigator.credentials.get({
         publicKey: {
           challenge,
+          rpId: window.location.hostname,
           allowCredentials: [{
-            id: base64ToBuffer(savedCredId),
-            type: "public-key"
+            id: base64ToBuffer(savedBioId),
+            type: "public-key",
+            transports: ["internal"]
           }],
           userVerification: "required",
           timeout: 60000
@@ -136,17 +145,11 @@ async function handlePasskeyTap() {
       }
     }
   } catch (err) {
-    console.warn("Passkey-Vorgang:", err);
+    console.warn("Biometrie-Abbruch oder Fehler:", err);
   }
 }
 
-document.addEventListener('DOMContentLoaded', () => {
-  const lockBtn = document.getElementById('header-lock-btn');
-  if (lockBtn) {
-    lockBtn.addEventListener('click', handlePasskeyTap);
-  }
-});
-// --- 4. DATEI-LABEL HELFER ---
+// --- 4. DATEI-LABEL & BILDKOMPRIMIERUNG ---
 function updateFileLabel(inputId, labelId) {
   const fi = document.getElementById(inputId);
   const lbl = document.getElementById(labelId);
@@ -155,9 +158,58 @@ function updateFileLabel(inputId, labelId) {
   }
 }
 
+function compressImageIfNeeded(file, callback) {
+  if (!file.type.includes('image')) {
+    const reader = new FileReader();
+    reader.onload = (e) => callback(e.target.result, file.type, file.name);
+    reader.readAsDataURL(file);
+    return;
+  }
+
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    const img = new Image();
+    img.onload = () => {
+      const maxDim = 1000;
+      let w = img.width;
+      let h = img.height;
+      if (w > maxDim || h > maxDim) {
+        if (w > h) {
+          h = Math.round((h * maxDim) / w);
+          w = maxDim;
+        } else {
+          w = Math.round((w * maxDim) / h);
+          h = maxDim;
+        }
+      }
+      const canvas = document.createElement('canvas');
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, w, h);
+      const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.75);
+      callback(compressedDataUrl, 'image/jpeg', file.name);
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+// --- 5. MEDIKAMENTE & IMPFPASS (ZUVERLÄSSIG IM LOCALSTORAGE) ---
 let editingDocId = null;
 
-// --- 5. MEDIKAMENTE & IMPFPASS (KOMPAKTE LISTE, DETAIL-POPUP & BEARBEITEN) ---
+function getDocsStorage() {
+  return JSON.parse(localStorage.getItem('mydoc_documents') || '[]');
+}
+
+function saveDocsStorage(list) {
+  try {
+    localStorage.setItem('mydoc_documents', JSON.stringify(list));
+  } catch (e) {
+    alert("Speicher voll – bitte ein kleineres Bild wählen oder alte Einträge löschen.");
+  }
+}
+
 function saveCategoryDoc(category) {
   const isMed = category === 'medikamente';
   const fileInput = document.getElementById(isMed ? 'med-file' : 'impf-file');
@@ -169,9 +221,9 @@ function saveCategoryDoc(category) {
   }
 
   if (file) {
-    const reader = new FileReader();
-    reader.onload = (e) => executeCategorySave(category, e.target.result, file.type, file.name);
-    reader.readAsDataURL(file);
+    compressImageIfNeeded(file, (fileData, fileType, fileName) => {
+      executeCategorySave(category, fileData, fileType, fileName);
+    });
   } else {
     executeCategorySave(category, null, null, null);
   }
@@ -181,16 +233,14 @@ function executeCategorySave(category, fileData, fileType, fileName) {
   const isMed = category === 'medikamente';
   const nameInput = document.getElementById(isMed ? 'med-name' : 'impf-name');
   const title = nameInput.value.trim() || (isMed ? 'Medikament' : 'Impfnachweis');
-
-  const tx = db.transaction(["documents"], "readwrite");
-  const store = tx.objectStore("documents");
+  const list = getDocsStorage();
 
   if (editingDocId) {
-    store.get(editingDocId).onsuccess = (e) => {
-      const existing = e.target.result || {};
-      const updated = {
+    const idx = list.findIndex(d => String(d.id) === String(editingDocId));
+    if (idx > -1) {
+      const existing = list[idx];
+      list[idx] = {
         ...existing,
-        id: editingDocId,
         category,
         title,
         fileData: fileData || existing.fileData || null,
@@ -200,10 +250,10 @@ function executeCategorySave(category, fileData, fileType, fileName) {
         time: isMed ? document.getElementById('med-time').value : '',
         amount: isMed ? document.getElementById('med-amount').value : ''
       };
-      store.put(updated);
-    };
+    }
   } else {
-    store.add({
+    list.push({
+      id: Date.now().toString(),
       category,
       title,
       fileData,
@@ -216,52 +266,48 @@ function executeCategorySave(category, fileData, fileType, fileName) {
     });
   }
 
-  tx.oncomplete = () => {
-    editingDocId = null;
-    if (isMed) {
-      ['med-file', 'med-name', 'med-notes', 'med-time', 'med-amount'].forEach(id => {
-        if (document.getElementById(id)) document.getElementById(id).value = '';
-      });
-      document.getElementById('med-file-chosen').innerText = 'Keine Datei ausgewählt';
-      document.getElementById('form-meds').classList.add('hidden');
-    } else {
-      ['impf-file', 'impf-name'].forEach(id => {
-        if (document.getElementById(id)) document.getElementById(id).value = '';
-      });
-      document.getElementById('impf-file-chosen').innerText = 'Keine Datei ausgewählt';
-      document.getElementById('form-impfpass').classList.add('hidden');
-    }
-    renderDocuments();
-  };
+  saveDocsStorage(list);
+  editingDocId = null;
+
+  if (isMed) {
+    ['med-file', 'med-name', 'med-notes', 'med-time', 'med-amount'].forEach(id => {
+      if (document.getElementById(id)) document.getElementById(id).value = '';
+    });
+    document.getElementById('med-file-chosen').innerText = 'Keine Datei ausgewählt';
+    document.getElementById('form-meds').classList.add('hidden');
+  } else {
+    ['impf-file', 'impf-name'].forEach(id => {
+      if (document.getElementById(id)) document.getElementById(id).value = '';
+    });
+    document.getElementById('impf-file-chosen').innerText = 'Keine Datei ausgewählt';
+    document.getElementById('form-impfpass').classList.add('hidden');
+  }
+
+  renderDocuments();
 }
 
 function editDocumentById(id) {
-  db.transaction(["documents"], "readonly").objectStore("documents").get(id).onsuccess = (e) => {
-    const doc = e.target.result;
-    if (!doc) return;
-    editingDocId = doc.id;
+  const doc = getDocsStorage().find(d => String(d.id) === String(id));
+  if (!doc) return;
+  editingDocId = doc.id;
 
-    if (doc.category === 'medikamente') {
-      document.getElementById('med-name').value = doc.title || '';
-      document.getElementById('med-time').value = doc.time || '';
-      document.getElementById('med-amount').value = doc.amount || '';
-      document.getElementById('med-notes').value = doc.notes || '';
-      document.getElementById('form-meds').classList.remove('hidden');
-    } else {
-      document.getElementById('impf-name').value = doc.title || '';
-      document.getElementById('form-impfpass').classList.remove('hidden');
-    }
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
+  if (doc.category === 'medikamente') {
+    document.getElementById('med-name').value = doc.title || '';
+    document.getElementById('med-time').value = doc.time || '';
+    document.getElementById('med-amount').value = doc.amount || '';
+    document.getElementById('med-notes').value = doc.notes || '';
+    document.getElementById('form-meds').classList.remove('hidden');
+  } else {
+    document.getElementById('impf-name').value = doc.title || '';
+    document.getElementById('form-impfpass').classList.remove('hidden');
+  }
+  window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 function renderDocuments() {
-  if (!db) return;
-  db.transaction(["documents"], "readonly").objectStore("documents").getAll().onsuccess = (e) => {
-    const allDocs = e.target.result;
-    renderDocListToContainer(allDocs.filter(d => d.category === 'medikamente'), 'medikamente-list', 'medikamente');
-    renderDocListToContainer(allDocs.filter(d => d.category === 'impfpass'), 'impfpass-list', 'impfpass');
-  };
+  const allDocs = getDocsStorage();
+  renderDocListToContainer(allDocs.filter(d => d.category === 'medikamente'), 'medikamente-list', 'medikamente');
+  renderDocListToContainer(allDocs.filter(d => d.category === 'impfpass'), 'impfpass-list', 'impfpass');
 }
 
 function renderDocListToContainer(docs, containerId, category) {
@@ -284,8 +330,8 @@ function renderDocListToContainer(docs, containerId, category) {
 
     wrapper.innerHTML = `
       <div class="swipe-actions-bg">
-        <button type="button" class="swipe-btn-edit" onclick="editDocumentById(${doc.id})">Bearbeiten</button>
-        <button type="button" class="swipe-btn-delete" onclick="deleteDocument(${doc.id})">Löschen</button>
+        <button type="button" class="swipe-btn-edit" onclick="editDocumentById('${doc.id}')">Bearbeiten</button>
+        <button type="button" class="swipe-btn-delete" onclick="deleteDocument('${doc.id}')">Löschen</button>
       </div>
       <div class="swipe-content compact-list-card">
         <div class="compact-card-left">
@@ -333,15 +379,25 @@ function openDocDetailPopup(doc) {
 }
 
 function deleteDocument(id) {
-  db.transaction(["documents"], "readwrite").objectStore("documents").delete(id).onsuccess = () => renderDocuments();
+  const updated = getDocsStorage().filter(d => String(d.id) !== String(id));
+  saveDocsStorage(updated);
+  renderDocuments();
 }
 
 function openPDF(base64) {
   const w = window.open();
   if (w) w.document.write(`<iframe src="${base64}" width="100%" height="100%" style="border:0;"></iframe>`);
 }
-// --- 6. TERMINE (KOMPAKTE LISTE, POPUP & BEARBEITEN) ---
+// --- 6. TERMINE (DAUERHAFT IM LOCALSTORAGE, KOMPAKTE LISTE, POPUP & BEARBEITEN) ---
 let editingEventId = null;
+
+function getEventsStorage() {
+  return JSON.parse(localStorage.getItem('mydoc_appointments') || '[]');
+}
+
+function saveEventsStorage(list) {
+  localStorage.setItem('mydoc_appointments', JSON.stringify(list));
+}
 
 function confirmAndSaveEvent() {
   const praxis = document.getElementById('event-praxis').value.trim();
@@ -349,109 +405,117 @@ function confirmAndSaveEvent() {
   if (!praxis || !date) return alert("Bitte Praxis und Datum eingeben!");
 
   const timeVal = document.getElementById('event-time').value || "00:00";
-  const eventObj = {
-    praxis,
-    date,
-    time: timeVal,
-    notes: document.getElementById('event-notes').value.trim(),
-    timestamp: new Date(`${date}T${timeVal}`).getTime()
-  };
+  const notesVal = document.getElementById('event-notes').value.trim();
+  const timestamp = new Date(`${date}T${timeVal}`).getTime();
+  const list = getEventsStorage();
 
-  const tx = db.transaction(["appointments"], "readwrite");
-  const store = tx.objectStore("appointments");
   if (editingEventId) {
-    eventObj.id = editingEventId;
-    store.put(eventObj);
+    const idx = list.findIndex(a => String(a.id) === String(editingEventId));
+    if (idx > -1) {
+      list[idx] = { id: editingEventId, praxis, date, time: timeVal, notes: notesVal, timestamp };
+    }
   } else {
-    store.add(eventObj);
+    list.push({
+      id: Date.now().toString(),
+      praxis,
+      date,
+      time: timeVal,
+      notes: notesVal,
+      timestamp
+    });
   }
 
-  tx.oncomplete = () => {
-    editingEventId = null;
-    ['event-praxis', 'event-date', 'event-time', 'event-notes'].forEach(id => document.getElementById(id).value = '');
-    renderTimeline();
-  };
+  saveEventsStorage(list);
+  editingEventId = null;
+  ['event-praxis', 'event-date', 'event-time', 'event-notes'].forEach(id => {
+    if (document.getElementById(id)) document.getElementById(id).value = '';
+  });
+  renderTimeline();
 }
 
 function editAppointmentById(id) {
-  db.transaction(["appointments"], "readonly").objectStore("appointments").get(id).onsuccess = (e) => {
-    const app = e.target.result;
-    if (!app) return;
-    editingEventId = app.id;
-    document.getElementById('event-praxis').value = app.praxis || '';
-    document.getElementById('event-date').value = app.date || '';
-    document.getElementById('event-time').value = app.time || '';
-    document.getElementById('event-notes').value = app.notes || '';
-    document.getElementById('form-termine').classList.remove('hidden');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
+  const app = getEventsStorage().find(a => String(a.id) === String(id));
+  if (!app) return;
+  editingEventId = app.id;
+  document.getElementById('event-praxis').value = app.praxis || '';
+  document.getElementById('event-date').value = app.date || '';
+  document.getElementById('event-time').value = app.time || '';
+  document.getElementById('event-notes').value = app.notes || '';
+  document.getElementById('form-termine').classList.remove('hidden');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 function deleteAppointment(id) {
-  db.transaction(["appointments"], "readwrite").objectStore("appointments").delete(id).onsuccess = () => renderTimeline();
+  const updated = getEventsStorage().filter(a => String(a.id) !== String(id));
+  saveEventsStorage(updated);
+  renderTimeline();
 }
 
 function renderTimeline() {
   const container = document.getElementById('timeline-list');
-  if (!container || !db) return;
+  if (!container) return;
   container.innerHTML = "";
 
-  db.transaction(["appointments"], "readonly").objectStore("appointments").getAll().onsuccess = (e) => {
-    const apps = e.target.result.sort((a, b) => a.timestamp - b.timestamp);
-    if (apps.length === 0) {
-      container.innerHTML = `<p class="status-text text-center" style="padding:14px 0;">Keine Termine eingetragen. Tippe rechts auf +.</p>`;
-      return;
+  const apps = getEventsStorage().sort((a, b) => a.timestamp - b.timestamp);
+  if (apps.length === 0) {
+    container.innerHTML = `<p class="status-text text-center" style="padding:14px 0;">Keine Termine eingetragen. Tippe rechts auf +.</p>`;
+    return;
+  }
+
+  const todayStart = new Date(new Date().toISOString().split('T')[0]).getTime();
+  let linePlaced = false;
+
+  apps.forEach(app => {
+    if (app.timestamp >= todayStart && !linePlaced) {
+      const line = document.createElement('div');
+      line.className = 'today-line';
+      line.innerHTML = '<span>Heute</span>';
+      container.appendChild(line);
+      linePlaced = true;
     }
 
-    const todayStart = new Date(new Date().toISOString().split('T')[0]).getTime();
-    let linePlaced = false;
+    const parts = (app.date || '').split('-');
+    const dateFormatted = parts.length === 3 ? `${parts[2]}.${parts[1]}.${parts[0]}` : app.date;
 
-    apps.forEach(app => {
-      if (app.timestamp >= todayStart && !linePlaced) {
-        const line = document.createElement('div');
-        line.className = 'today-line';
-        line.innerHTML = '<span>Heute</span>';
-        container.appendChild(line);
-        linePlaced = true;
-      }
+    const wrapper = document.createElement('div');
+    wrapper.className = 'swipe-item-wrapper';
 
-      const dateFormatted = new Date(app.date).toLocaleDateString('de-DE');
-      const wrapper = document.createElement('div');
-      wrapper.className = 'swipe-item-wrapper';
-
-      wrapper.innerHTML = `
-        <div class="swipe-actions-bg">
-          <button type="button" class="swipe-btn-edit" onclick="editAppointmentById(${app.id})">Bearbeiten</button>
-          <button type="button" class="swipe-btn-delete" onclick="deleteAppointment(${app.id})">Löschen</button>
+    wrapper.innerHTML = `
+      <div class="swipe-actions-bg">
+        <button type="button" class="swipe-btn-edit" onclick="editAppointmentById('${app.id}')">Bearbeiten</button>
+        <button type="button" class="swipe-btn-delete" onclick="deleteAppointment('${app.id}')">Löschen</button>
+      </div>
+      <div class="swipe-content compact-list-card">
+        <div class="compact-card-left">
+          <span class="fach-pill">${dateFormatted}</span>
+          <h3>${app.praxis}</h3>
         </div>
-        <div class="swipe-content compact-list-card">
-          <div class="compact-card-left">
-            <span class="fach-pill">${dateFormatted}</span>
-            <h3>${app.praxis}</h3>
-          </div>
-          <div class="compact-card-right">
-            <span class="chevron-icon">›</span>
-          </div>
+        <div class="compact-card-right">
+          <span class="chevron-icon">›</span>
+        </div>
+      </div>
+    `;
+
+    const cardEl = wrapper.querySelector('.swipe-content');
+    cardEl.addEventListener('click', () => {
+      if (cardEl.dataset.swiped === 'true') return;
+      const html = `
+        <div class="ios-detail-group">
+          <div class="ios-detail-row"><span>Datum</span><strong>${dateFormatted}</strong></div>
+          <div class="ios-detail-row"><span>Uhrzeit</span><strong>${app.time} Uhr</strong></div>
+          ${app.notes ? `<div class="ios-detail-note"><span>Vorbereitung / Notiz</span><p>${app.notes}</p></div>` : ''}
         </div>
       `;
-
-      const cardEl = wrapper.querySelector('.swipe-content');
-      cardEl.addEventListener('click', () => {
-        if (cardEl.dataset.swiped === 'true') return;
-        const html = `
-          <div class="ios-detail-group">
-            <div class="ios-detail-row"><span>Datum</span><strong>${dateFormatted}</strong></div>
-            <div class="ios-detail-row"><span>Uhrzeit</span><strong>${app.time} Uhr</strong></div>
-            ${app.notes ? `<div class="ios-detail-note"><span>Vorbereitung / Notiz</span><p>${app.notes}</p></div>` : ''}
-          </div>
-        `;
-        openDetailModal(app.praxis, html);
-      });
-
-      container.appendChild(wrapper);
-      if (typeof attachSwipeGesture === 'function') {
-        attachSwipeGesture(cardEl);
-      }
+      openDetailModal(app.praxis, html);
     });
-  };
+
+    container.appendChild(wrapper);
+    if (typeof attachSwipeGesture === 'function') {
+      attachSwipeGesture(cardEl);
+    }
+  });
 }
+
+// Initiales Laden sicherstellen
+renderDocuments();
+renderTimeline();
