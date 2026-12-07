@@ -4,9 +4,9 @@
     radial-gradient(at 85% 20%, #b5f5e2 0px, transparent 55%),
     radial-gradient(at 50% 85%, #d6c8ff 0px, transparent 60%),
     linear-gradient(135deg, #dce8f8 0%, #e4f7f1 100%);
-  --glass-surface: rgba(255, 255, 255, 0.38);
-  --glass-highlight: rgba(255, 255, 255, 0.85);
-  --glass-border: rgba(255, 255, 255, 0.65);
+  --glass-surface: rgba(255, 255, 255, 0.42);
+  --glass-highlight: rgba(255, 255, 255, 0.9);
+  --glass-border: rgba(255, 255, 255, 0.72);
   --text-main: #1c1c1e;
   --accent: #007aff;
 }
@@ -24,7 +24,7 @@ body {
   background-attachment: fixed;
   min-height: 100vh;
   color: var(--text-main);
-  padding: 12px;
+  padding: 14px;
 }
 
 .status-bar-spacer {
@@ -35,9 +35,10 @@ body {
 .app-container {
   max-width: 500px;
   margin: 0 auto;
-  padding-bottom: calc(115px + env(safe-area-inset-bottom, 20px));
+  padding-bottom: calc(120px + env(safe-area-inset-bottom, 20px));
 }
 
+/* Liquid Glass Hauptkarte */
 .liquid-card {
   background: var(--glass-surface);
   backdrop-filter: blur(28px) saturate(190%);
@@ -48,147 +49,150 @@ body {
   margin-bottom: 16px;
   box-shadow:
     0 12px 32px rgba(20, 35, 70, 0.08),
-    inset 0 1.5px 1px var(--glass-highlight),
-    inset 0 -1px 1px rgba(255, 255, 255, 0.25);
+    inset 0 1.5px 1px var(--glass-highlight);
 }
 
-.header-row {
+/* HEADER: Titel links, Schloss ganz rechts oben */
+.header-bar {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 12px;
 }
 
-.header-row h1 {
+.header-titles h1 {
   font-size: 28px;
   font-weight: 700;
   letter-spacing: -0.6px;
 }
 
-.header-row p {
+.header-titles p {
   font-size: 13px;
-  opacity: 0.68;
+  opacity: 0.7;
 }
 
-.lock-pill {
-  width: 46px;
-  height: 46px;
-  border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, 0.8);
+.lock-btn {
+  width: 48px;
+  height: 48px;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.85);
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  flex-shrink: 0;
   transition: all 0.25s ease;
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08), inset 0 1px 1px #fff;
 }
 
-.lock-pill.locked {
-  background: rgba(255, 59, 48, 0.18);
-  color: #ff3b30;
-  border-color: rgba(255, 59, 48, 0.45);
+/* Geschlossen = Schwarz */
+.lock-btn.state-locked {
+  background: rgba(255, 255, 255, 0.7);
+  color: #111111;
 }
 
-.lock-pill.unlocked {
-  background: rgba(52, 199, 89, 0.2);
-  color: #248a3d;
-  border-color: rgba(52, 199, 89, 0.5);
+/* Entsperrt = Grünes offenes Schloss */
+.lock-btn.state-unlocked {
+  background: rgba(52, 199, 89, 0.24);
+  color: #1e8e3e;
+  border-color: rgba(52, 199, 89, 0.55);
 }
 
-.section-header-row {
+/* ÜBERSCHRIFT LINKS, GROSSER + BUTTON RECHTS DANEBEN */
+.title-with-add {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 14px;
+  margin-bottom: 16px;
+  gap: 12px;
 }
 
-.section-header-row h2 {
-  font-size: 19px;
+.title-with-add h2 {
+  font-size: 21px;
   font-weight: 700;
   margin: 0;
 }
 
-.circle-add-btn {
-  width: 36px;
-  height: 36px;
+.big-add-btn {
+  width: 46px;
+  height: 46px;
   border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, 0.85);
-  background: rgba(255, 255, 255, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  background: rgba(255, 255, 255, 0.78);
   color: var(--accent);
-  font-size: 24px;
-  line-height: 1;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  box-shadow: 0 4px 12px rgba(0, 122, 255, 0.14), inset 0 1px 1px #fff;
+  flex-shrink: 0;
+  box-shadow: 0 6px 16px rgba(0, 122, 255, 0.18), inset 0 1px 1px #fff;
   transition: transform 0.15s ease;
 }
 
-.circle-add-btn:active {
-  transform: scale(0.9);
+.big-add-btn:active {
+  transform: scale(0.92);
 }
 
-.field-label {
-  display: block;
-  font-size: 12px;
+/* GEORDNETES EINGABEFORMULAR (1 Feld pro Zeile, volle Breite) */
+.stacked-form {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  margin-bottom: 16px;
+}
+
+.input-caption {
+  font-size: 13px;
   font-weight: 600;
-  opacity: 0.75;
+  color: rgba(28, 28, 30, 0.78);
   margin: 4px 0 6px 4px;
 }
 
 .liquid-input,
 .liquid-btn {
   width: 100%;
-  padding: 13px 15px;
+  padding: 14px 16px;
   border-radius: 15px;
-  border: 1px solid var(--glass-border);
+  border: 1px solid rgba(255, 255, 255, 0.85);
   font-size: 16px;
-  margin-bottom: 10px;
+  margin-bottom: 12px;
   outline: none;
+  display: block;
 }
 
 .liquid-input {
-  background: rgba(255, 255, 255, 0.55);
+  background: rgba(255, 255, 255, 0.78);
   color: var(--text-main);
 }
 
 .liquid-btn {
-  background: rgba(255, 255, 255, 0.65);
+  background: rgba(255, 255, 255, 0.78);
   color: var(--accent);
   font-weight: 600;
   text-align: center;
   text-decoration: none;
-  display: inline-block;
   cursor: pointer;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05), inset 0 1px 1px #fff;
-  transition: transform 0.15s ease;
-}
-
-.liquid-btn:active {
-  transform: scale(0.97);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06), inset 0 1px 1px #fff;
 }
 
 .liquid-btn.primary {
-  background: linear-gradient(180deg, rgba(28, 138, 255, 0.92) 0%, rgba(0, 112, 245, 0.95) 100%);
+  background: linear-gradient(180deg, #1a88ff 0%, #007aff 100%);
   color: #fff;
-  border: 1px solid rgba(255, 255, 255, 0.5);
-  box-shadow: 0 6px 18px rgba(0, 122, 255, 0.28), inset 0 1px 1px rgba(255, 255, 255, 0.6);
+  margin-top: 4px;
 }
 
 .health-btn {
   background: rgba(255, 45, 85, 0.16);
-  color: #e02048;
+  color: #d91e48;
   border-color: rgba(255, 45, 85, 0.35);
 }
 
 .tab-bar {
   display: flex;
-  background: rgba(255, 255, 255, 0.32);
+  background: rgba(255, 255, 255, 0.38);
   padding: 4px;
   border-radius: 14px;
-  margin-bottom: 14px;
+  margin-bottom: 16px;
   border: 1px solid var(--glass-border);
 }
 
@@ -196,8 +200,8 @@ body {
   flex: 1;
   border: none;
   background: transparent;
-  padding: 9px;
-  font-size: 14px;
+  padding: 10px;
+  font-size: 15px;
   font-weight: 600;
   color: var(--text-main);
   border-radius: 10px;
@@ -205,16 +209,19 @@ body {
 }
 
 .tab-button.active {
-  background: rgba(255, 255, 255, 0.85);
+  background: rgba(255, 255, 255, 0.9);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
 }
 
 .text-center { text-align: center; }
-.status-text { font-size: 13px; opacity: 0.75; }
+.status-text { font-size: 13px; opacity: 0.78; margin-bottom: 8px; }
 .hidden { display: none !important; }
 .app-view { display: none; }
 .app-view.active { display: block; }
-.praxis-grid {
+/* ================= EINDEUTIGE EINZEL-CARDS FÜR JEDEN EINTRAG ================= */
+.card-stack-list,
+.document-grid,
+.timeline-container {
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -224,6 +231,7 @@ body {
   position: relative;
   overflow: hidden;
   border-radius: 20px;
+  box-shadow: 0 6px 18px rgba(20, 35, 70, 0.07);
 }
 
 .swipe-delete-action {
@@ -234,7 +242,7 @@ body {
   width: 88px;
   background: #ff3b30;
   color: #fff;
-  font-weight: 600;
+  font-weight: 700;
   font-size: 14px;
   display: flex;
   align-items: center;
@@ -243,181 +251,157 @@ body {
   cursor: pointer;
 }
 
-.praxis-card-modern {
+/* Jeder Eintrag (Arzt, Medikament, Termin) hat seine eigene abgegrenzte Card */
+.entry-glass-card,
+.doc-card,
+.timeline-item {
   position: relative;
   z-index: 2;
-  background: rgba(255, 255, 255, 0.62);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.8);
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  border: 1px solid rgba(255, 255, 255, 0.9);
   border-radius: 20px;
-  padding: 14px 16px;
+  padding: 15px 16px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05), inset 0 1px 1px #fff;
+}
+
+.entry-glass-card {
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 12px;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.04), inset 0 1px 1px #fff;
 }
 
-.praxis-main-info {
+.entry-main {
   flex: 1;
   cursor: pointer;
 }
 
-.praxis-title-row {
+.entry-title-row {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 8px;
-  margin-bottom: 4px;
+  margin-bottom: 5px;
 }
 
-.praxis-title-row h3 {
-  font-size: 16px;
+.entry-title-row h3,
+.doc-card h3 {
+  font-size: 17px;
   font-weight: 700;
 }
 
-.praxis-fach-tag {
-  font-size: 11px;
+.fach-pill {
+  font-size: 12px;
   font-weight: 600;
-  padding: 2px 8px;
-  border-radius: 8px;
+  padding: 3px 9px;
+  border-radius: 9px;
   background: rgba(0, 122, 255, 0.14);
   color: var(--accent);
 }
 
-.praxis-tel-text {
-  font-size: 13px;
-  color: rgba(28, 28, 30, 0.65);
+.entry-subtext {
+  font-size: 14px;
+  color: rgba(28, 28, 30, 0.72);
   margin-bottom: 8px;
 }
 
+/* Gesundheitskarten-Status (Grün / Rot) */
 .gk-badge {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   font-size: 12px;
-  font-weight: 600;
-  padding: 4px 10px;
+  font-weight: 700;
+  padding: 5px 10px;
   border-radius: 10px;
 }
 
 .gk-valid {
-  background: rgba(52, 199, 89, 0.18);
-  color: #1f8b3c;
+  background: rgba(52, 199, 89, 0.2);
+  color: #1b8238;
   border: 1px solid rgba(52, 199, 89, 0.45);
 }
 
 .gk-expired {
-  background: rgba(255, 59, 48, 0.16);
-  color: #d6281e;
-  border: 1px solid rgba(255, 59, 48, 0.4);
+  background: rgba(255, 59, 48, 0.18);
+  color: #cf2319;
+  border: 1px solid rgba(255, 59, 48, 0.42);
 }
 
-.praxis-actions-col {
+.entry-actions {
   display: flex;
   flex-direction: column;
   gap: 8px;
 }
 
-.mini-glass-btn {
-  width: 38px;
-  height: 38px;
-  border-radius: 13px;
-  border: 1px solid rgba(255, 255, 255, 0.85);
-  background: rgba(255, 255, 255, 0.72);
+.action-icon-btn {
+  width: 42px;
+  height: 42px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  background: rgba(255, 255, 255, 0.85);
   color: var(--accent);
   display: flex;
   align-items: center;
   justify-content: center;
   text-decoration: none;
   cursor: pointer;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05), inset 0 1px 0 #fff;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.06);
 }
 
-.mini-glass-btn.check-btn {
-  color: #248a3d;
+.action-icon-btn.ok-btn {
+  color: #1e8e3e;
 }
 
-.mini-glass-btn:active {
+.action-icon-btn:active {
   transform: scale(0.92);
-}
-
-.document-grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 12px;
-}
-
-.doc-card {
-  background: rgba(255, 255, 255, 0.45);
-  border: 1px solid var(--glass-border);
-  border-radius: 16px;
-  padding: 14px;
 }
 
 .doc-card img {
   width: 100%;
   max-height: 180px;
   object-fit: cover;
-  border-radius: 10px;
+  border-radius: 12px;
   margin-top: 8px;
 }
 
-.doc-card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.btn-delete, .btn-timeline-delete {
-  background: transparent;
-  border: none;
-  color: #ff3b30;
-  font-weight: 700;
-  font-size: 15px;
-  cursor: pointer;
-}
-
-.timeline-container {
-  position: relative;
-  padding: 8px 0;
-}
-
-.timeline-item {
-  display: flex;
-  gap: 12px;
-  margin-bottom: 14px;
-}
-
-.timeline-content {
-  background: rgba(255, 255, 255, 0.5);
-  border: 1px solid var(--glass-border);
-  border-radius: 16px;
-  padding: 12px 14px;
-  flex: 1;
-}
-
+.doc-card-header,
 .timeline-content-wrapper {
   display: flex;
   justify-content: space-between;
   align-items: center;
 }
 
+.btn-delete,
+.btn-timeline-delete {
+  background: rgba(255, 59, 48, 0.12);
+  border: none;
+  color: #ff3b30;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  font-weight: 700;
+  font-size: 16px;
+  cursor: pointer;
+}
+
 .today-line {
   text-align: center;
-  margin: 14px 0;
+  margin: 6px 0;
 }
 
 .today-line span {
   background: var(--accent);
   color: #fff;
-  padding: 4px 12px;
+  padding: 5px 14px;
   border-radius: 20px;
   font-size: 12px;
   font-weight: 700;
 }
 
+/* ================= SCHWEBENDE LIQUID GLASS DOCK ================= */
 .liquid-dock {
   position: fixed;
   bottom: calc(16px + env(safe-area-inset-bottom, 0px));
@@ -430,14 +414,13 @@ body {
   align-items: center;
   padding: 6px;
   border-radius: 30px;
-  background: rgba(255, 255, 255, 0.42);
+  background: rgba(255, 255, 255, 0.45);
   backdrop-filter: blur(32px) saturate(210%);
   -webkit-backdrop-filter: blur(32px) saturate(210%);
-  border: 1px solid rgba(255, 255, 255, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.85);
   box-shadow:
-    0 14px 36px rgba(15, 30, 60, 0.14),
-    inset 0 1.5px 1.5px rgba(255, 255, 255, 0.95),
-    inset 0 -1px 1px rgba(255, 255, 255, 0.3);
+    0 14px 36px rgba(15, 30, 60, 0.15),
+    inset 0 1.5px 1.5px rgba(255, 255, 255, 0.95);
   z-index: 1000;
 }
 
@@ -446,17 +429,17 @@ body {
   border: none;
   background: transparent;
   border-radius: 24px;
-  padding: 8px 4px;
+  padding: 9px 4px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 3px;
-  color: rgba(28, 28, 30, 0.55);
+  gap: 4px;
+  color: rgba(28, 28, 30, 0.58);
   font-size: 11px;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.2s cubic-bezier(0.2, 0.85, 0.3, 1);
+  transition: all 0.2s ease;
 }
 
 .dock-icon {
@@ -465,11 +448,9 @@ body {
 }
 
 .dock-item.active {
-  background: rgba(255, 255, 255, 0.88);
+  background: rgba(255, 255, 255, 0.9);
   color: var(--accent);
-  box-shadow:
-    0 4px 12px rgba(0, 0, 0, 0.08),
-    inset 0 1px 1px #fff;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08), inset 0 1px 1px #fff;
 }
 
 .dock-item:active {
