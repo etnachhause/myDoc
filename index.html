@@ -221,23 +221,27 @@
       }
     }
 
-    async function triggerAuthToggle() {
+   // Beobachtet #auth-status aus deiner app.js und schaltet das Schloss automatisch auf Grün
+    const statusNode = document.getElementById('auth-status');
+    if (statusNode) {
+      const obs = new MutationObserver(() => {
+        const text = statusNode.textContent.toLowerCase();
+        if (text.includes('entsperrt') || text.includes('erfolgreich') || text.includes('gesichert') || text.includes('aktiv')) {
+          setLockVisual(true);
+        }
+      });
+      obs.observe(statusNode, { childList: true, characterData: true, subtree: true });
+    }
+
+    function triggerAuthToggle() {
       if (isUnlocked) {
         setLockVisual(false);
         return;
       }
-      if (typeof authenticateUser === 'function') {
-        try {
-          await authenticateUser();
-          setLockVisual(true);
-        } catch (e) { console.warn(e); }
-      } else if (typeof verifyPasskey === 'function') {
-        try {
-          await verifyPasskey();
-          setLockVisual(true);
-        } catch (e) { console.warn(e); }
-      } else {
-        setLockVisual(true);
+      // Löst exakt deine funktionierende Passkey-Logik aus app.js aus
+      const legacyAuthBtn = document.getElementById('btn-auth');
+      if (legacyAuthBtn) {
+        legacyAuthBtn.click();
       }
     }
 
