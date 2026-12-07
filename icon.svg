@@ -1,0 +1,32 @@
+<svg xmlns="http://w3.org" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <!-- Moderner iOS Hintergrund-Verlauf -->
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#e6f2ff"/>
+      <stop offset="50%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#dcfce7"/>
+    </linearGradient>
+    <!-- Rotes Kreuz Verlauf -->
+    <linearGradient id="redCross" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ff4d42"/>
+      <stop offset="100%" stop-color="#e02419"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Abgerundeter iOS App-Hintergrund -->
+  <rect width="512" height="512" rx="115" fill="url(#bg)"/>
+
+  <!-- Dezentes Rotes Kreuz im Hintergrund -->
+  <rect x="224" y="96" width="64" height="320" rx="16" fill="url(#redCross)" opacity="0.9"/>
+  <rect x="96" y="224" width="320" height="64" rx="16" fill="url(#redCross)" opacity="0.9"/>
+
+  <!-- Schlange, die sich um den vertikalen Balken windet -->
+  <path d="M 210 155 C 310 175, 310 225, 256 245 C 202 265, 202 315, 300 335 C 330 342, 315 380, 256 385"
+        fill="none" stroke="#1c1c1e" stroke-width="20" stroke-linecap="round"/>
+  <!-- Schlangenkopf -->
+  <ellipse cx="204" cy="153" rx="18" ry="12" transform="rotate(-15 204 153)" fill="#1c1c1e"/>
+
+  <!-- Stethoskop-Bruststück unten rechts als moderner Akzent -->
+  <circle cx="355" cy="365" r="34" fill="#ffffff" stroke="#007aff" stroke-width="14"/>
+  <circle cx="355" cy="365" r="12" fill="#007aff"/>
+</svg>
