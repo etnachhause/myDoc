@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-title" content="myDoc">
   <title>myDoc</title>
 
-  <link rel="stylesheet" href="style.css?v=3">
+  <link rel="stylesheet" href="style.css?v=4">
   <link rel="manifest" href="manifest.json">
 </head>
 <body>
@@ -17,22 +17,22 @@
 
   <div class="app-container">
 
-    <!-- HEADER MIT SCHLOSS-ICON OBEN RECHTS -->
-    <header class="liquid-card header-row">
-      <div>
+    <!-- HEADER: Titel links, großes Schloss-Icon ganz rechts oben -->
+    <header class="liquid-card header-bar">
+      <div class="header-titles">
         <h1>myDoc</h1>
         <p>Deine Gesundheit im Blick</p>
       </div>
-      <button type="button" id="header-lock-btn" class="lock-pill locked" onclick="triggerAuthToggle()" title="App entsperren / sperren">
-        <!-- Rotes geschlossenes Schloss (Standard) -->
-        <svg id="lock-icon-closed" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-          <rect x="3" y="11" width="18" height="11" rx="3" ry="3"/>
-          <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+      <button type="button" id="header-lock-btn" class="lock-btn state-locked" onclick="triggerAuthToggle()" aria-label="App entsperren">
+        <!-- Schwarzes geschlossenes Schloss -->
+        <svg id="lock-closed" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="4" y="11" width="16" height="10" rx="3"/>
+          <path d="M8 11V7a4 4 0 0 1 8 0v4"/>
         </svg>
-        <!-- Grünes offenes Schloss (Versteckt bis entsperrt) -->
-        <svg id="lock-icon-open" class="hidden" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-          <rect x="3" y="11" width="18" height="11" rx="3" ry="3"/>
-          <path d="M7 11V7a5 5 0 0 1 9.9-1"/>
+        <!-- Grünes offenes Schloss -->
+        <svg id="lock-open" class="hidden" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="4" y="11" width="16" height="10" rx="3"/>
+          <path d="M8 11V7a4 4 0 0 1 7.8-1.2"/>
         </svg>
       </button>
     </header>
@@ -41,9 +41,14 @@
       <!-- ================= TAB 1: MEDIKAMENTE & IMPFPASS ================= -->
       <div id="view-meds" class="app-view active">
         <section class="liquid-card">
-          <div class="section-header-row">
+          <div class="title-with-add">
             <h2 id="storage-title">Medikamente</h2>
-            <button type="button" class="circle-add-btn" onclick="toggleForm('form-meds')" aria-label="Hinzufügen">+</button>
+            <button type="button" class="big-add-btn" onclick="toggleForm('form-meds')" aria-label="Neues Dokument">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+                <line x1="12" y1="5" x2="12" y2="19"/>
+                <line x1="5" y1="12" x2="19" y2="12"/>
+              </svg>
+            </button>
           </div>
 
           <div class="tab-bar">
@@ -51,41 +56,42 @@
             <button type="button" id="tab-impfpass" class="tab-button" onclick="switchTab('impfpass')">Impfpass</button>
           </div>
 
-          <div id="form-meds" class="upload-form hidden">
-            <div class="file-picker-wrapper">
-              <label for="doc-file" class="liquid-btn">Foto / PDF wählen</label>
-              <input type="file" id="doc-file" accept="image/*,application/pdf" style="display:none;" onchange="updateFileLabel()">
-              <span id="file-chosen" class="status-text">Keine Datei ausgewählt</span>
-            </div>
+          <!-- Eingabeformular vertikal geordnet -->
+          <div id="form-meds" class="stacked-form hidden">
+            <label for="doc-file" class="liquid-btn">Foto oder PDF auswählen</label>
+            <input type="file" id="doc-file" accept="image/*,application/pdf" style="display:none;" onchange="updateFileLabel()">
+            <span id="file-chosen" class="status-text">Keine Datei ausgewählt</span>
 
-            <div id="medikamente-only-fields">
-              <input type="text" id="med-name" placeholder="Medikament (z. B. Ibuprofen)" class="liquid-input">
-              <div style="display: flex; gap: 10px; margin-bottom: 10px;">
-                <input type="time" id="med-time" class="liquid-input" style="margin-bottom:0; flex: 2;">
-                <input type="number" id="med-amount" placeholder="Menge" class="liquid-input" style="margin-bottom:0; flex: 1;" min="0" step="0.5">
-              </div>
-              <textarea id="med-notes" placeholder="Notizen (z. B. Vor dem Essen)" class="liquid-input" rows="2"></textarea>
+            <div id="medikamente-only-fields" class="stacked-form">
+              <input type="text" id="med-name" placeholder="Name des Medikaments (z. B. Ibuprofen)" class="liquid-input">
+              <input type="time" id="med-time" class="liquid-input">
+              <input type="number" id="med-amount" placeholder="Anzahl / Dosis" class="liquid-input" min="0" step="0.5">
+              <textarea id="med-notes" placeholder="Zusätzliche Notizen" class="liquid-input" rows="2"></textarea>
             </div>
 
             <button type="button" id="btn-save-doc" class="liquid-btn primary" onclick="saveDocument(); toggleForm('form-meds');">
-              Speichern
+              In myDoc speichern
             </button>
           </div>
 
-          <div id="document-list" class="document-grid"></div>
+          <div id="document-list" class="card-stack-list"></div>
         </section>
       </div>
-
-      <!-- ================= TAB 2: TERMINE ================= -->
+       <!-- ================= TAB 2: TERMINE ================= -->
       <div id="view-termine" class="app-view">
         <section class="liquid-card">
-          <div class="section-header-row">
+          <div class="title-with-add">
             <h2>Termin-Timeline</h2>
-            <button type="button" class="circle-add-btn" onclick="toggleForm('form-termine')" aria-label="Termin hinzufügen">+</button>
+            <button type="button" class="big-add-btn" onclick="toggleForm('form-termine')" aria-label="Neuer Termin">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+                <line x1="12" y1="5" x2="12" y2="19"/>
+                <line x1="5" y1="12" x2="19" y2="12"/>
+              </svg>
+            </button>
           </div>
 
-          <div id="form-termine" class="timeline-form hidden">
-            <input type="text" id="event-praxis" placeholder="Arztpraxis" class="liquid-input">
+          <div id="form-termine" class="stacked-form hidden">
+            <input type="text" id="event-praxis" placeholder="Name der Arztpraxis" class="liquid-input">
             <input type="date" id="event-date" class="liquid-input">
             <input type="time" id="event-time" class="liquid-input">
             <input type="text" id="event-notes" placeholder="Vorbereitung (z. B. Nüchtern)" class="liquid-input">
@@ -101,36 +107,47 @@
       <!-- ================= TAB 3: ÄRZTE & GESUNDHEITSKARTE ================= -->
       <div id="view-aerzte" class="app-view">
         <section class="liquid-card">
-          <div class="section-header-row">
+          <div class="title-with-add">
             <h2>Meine Arztpraxen</h2>
-            <button type="button" class="circle-add-btn" onclick="toggleForm('form-aerzte')" aria-label="Praxis hinzufügen">+</button>
-          </div>
-
-          <div id="form-aerzte" class="praxis-form hidden">
-            <input type="text" id="praxis-name" placeholder="Name der Praxis (z. B. Dr. Müller)" class="liquid-input">
-            <input type="text" id="praxis-fach" placeholder="Fachrichtung (z. B. Zahnarzt)" class="liquid-input">
-            <input type="tel" id="praxis-tel" placeholder="Telefonnummer" class="liquid-input">
-            
-            <label class="field-label">Gesundheitskarte eingelesen am:</label>
-            <input type="date" id="praxis-card-date" class="liquid-input">
-
-            <button type="button" class="liquid-btn primary" onclick="addPraxisWithCard()">
-              Praxis sichern
+            <button type="button" class="big-add-btn" onclick="toggleForm('form-aerzte')" aria-label="Neue Arztpraxis">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+                <line x1="12" y1="5" x2="12" y2="19"/>
+                <line x1="5" y1="12" x2="19" y2="12"/>
+              </svg>
             </button>
           </div>
 
-          <div id="praxis-list" class="praxis-grid"></div>
+          <!-- Geordnetes Eingabeformular: Jedes Feld groß & untereinander -->
+          <div id="form-aerzte" class="stacked-form hidden">
+            <label class="input-caption">Name der Praxis</label>
+            <input type="text" id="praxis-name" placeholder="z. B. Dr. med. Müller" class="liquid-input">
+
+            <label class="input-caption">Fachrichtung</label>
+            <input type="text" id="praxis-fach" placeholder="z. B. Zahnarzt / Hausarzt" class="liquid-input">
+
+            <label class="input-caption">Telefonnummer</label>
+            <input type="tel" id="praxis-tel" placeholder="z. B. 0511 123456" class="liquid-input">
+
+            <label class="input-caption">Gesundheitskarte zuletzt eingelesen am</label>
+            <input type="date" id="praxis-card-date" class="liquid-input">
+
+            <button type="button" class="liquid-btn primary" onclick="addPraxisWithCard()">
+              Praxis speichern
+            </button>
+          </div>
+
+          <!-- Liste der gespeicherten Praxen als eigene, klar getrennte Cards -->
+          <div id="praxis-list" class="card-stack-list"></div>
         </section>
 
-        <!-- Apple Health Kompakt-Link -->
         <section class="liquid-card text-center" style="padding: 14px;">
-          <a href="x-apple-health://" class="liquid-btn health-btn" style="margin-bottom:0;">Apple Health & Notfallpass öffnen</a>
+          <a href="x-apple-health://" class="liquid-btn health-btn" style="margin-bottom:0;">Apple Health & Notfallpass</a>
         </section>
       </div>
     </main>
   </div>
 
-  <!-- ================= LIQUID GLASS TAB-BAR UNTEN ================= -->
+  <!-- ================= SCHWEBENDE LIQUID GLASS DOCK ================= -->
   <nav class="liquid-dock" role="navigation">
     <button type="button" class="dock-item active" data-target="view-meds">
       <svg class="dock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -159,10 +176,10 @@
       <span>Ärzte</span>
     </button>
   </nav>
-   <script src="app.js"></script>
+  <script src="app.js"></script>
 
   <script>
-    // 1. Sofortiger Tab-Wechsel beim 1. Antippen
+    // 1. Sofortiger Tab-Wechsel
     document.querySelectorAll('.dock-item').forEach(btn => {
       btn.addEventListener('click', () => {
         const targetId = btn.getAttribute('data-target');
@@ -179,54 +196,49 @@
       document.getElementById(formId).classList.toggle('hidden');
     }
 
-    // 2. Schloss-Status (Rot geschlossen <-> Grün offen)
-    let isAppUnlocked = false;
+    // 2. Schloss-Status (Schwarz geschlossen -> Grün offen nach Passkey)
+    let isUnlocked = false;
 
-    function setLockVisualState(unlocked) {
-      isAppUnlocked = unlocked;
+    function setLockVisual(unlocked) {
+      isUnlocked = unlocked;
       const btn = document.getElementById('header-lock-btn');
-      const closedIcon = document.getElementById('lock-icon-closed');
-      const openIcon = document.getElementById('lock-icon-open');
+      const closedSvg = document.getElementById('lock-closed');
+      const openSvg = document.getElementById('lock-open');
 
       if (unlocked) {
-        btn.classList.remove('locked');
-        btn.classList.add('unlocked');
-        closedIcon.classList.add('hidden');
-        openIcon.classList.remove('hidden');
+        btn.classList.remove('state-locked');
+        btn.classList.add('state-unlocked');
+        closedSvg.classList.add('hidden');
+        openSvg.classList.remove('hidden');
       } else {
-        btn.classList.remove('unlocked');
-        btn.classList.add('locked');
-        openIcon.classList.add('hidden');
-        closedIcon.classList.remove('hidden');
+        btn.classList.remove('state-unlocked');
+        btn.classList.add('state-locked');
+        openSvg.classList.add('hidden');
+        closedSvg.classList.remove('hidden');
       }
     }
 
     async function triggerAuthToggle() {
-      if (isAppUnlocked) {
-        setLockVisualState(false);
+      if (isUnlocked) {
+        setLockVisual(false);
         return;
       }
-      // Falls Passkey-Funktion in app.js existiert, diese ausführen
       if (typeof authenticateUser === 'function') {
         try {
           await authenticateUser();
-          setLockVisualState(true);
-        } catch (e) {
-          console.warn(e);
-        }
+          setLockVisual(true);
+        } catch (e) { console.warn(e); }
       } else if (typeof verifyPasskey === 'function') {
         try {
           await verifyPasskey();
-          setLockVisualState(true);
-        } catch (e) {
-          console.warn(e);
-        }
+          setLockVisual(true);
+        } catch (e) { console.warn(e); }
       } else {
-        setLockVisualState(true);
+        setLockVisual(true);
       }
     }
 
-    // 3. Quartals-Prüfung (Grün = aktuelles Quartal, Rot = abgelaufen/fehlt)
+    // 3. Quartals-Check für Gesundheitskarte
     function isSameQuarter(dateString) {
       if (!dateString) return false;
       const parts = dateString.split('-');
@@ -242,7 +254,7 @@
       return `Q${q}/${new Date().getFullYear()}`;
     }
 
-    // 4. Arztpraxen verwalten, Kontakte-App öffnen & Swipe-to-Delete
+    // 4. Arztpraxen speichern, Kontakte öffnen & Swipe-to-Delete
     function getPraxenStorage() {
       return JSON.parse(localStorage.getItem('mydoc_praxen') || '[]');
     }
@@ -258,18 +270,12 @@
       const cardDate = document.getElementById('praxis-card-date').value;
 
       if (!name) {
-        alert('Bitte mindestens den Namen der Praxis eingeben.');
+        alert('Bitte den Namen der Praxis eingeben.');
         return;
       }
 
       const list = getPraxenStorage();
-      list.push({
-        id: Date.now().toString(),
-        name,
-        fach,
-        tel,
-        cardDate
-      });
+      list.push({ id: Date.now().toString(), name, fach, tel, cardDate });
       savePraxenStorage(list);
 
       document.getElementById('praxis-name').value = '';
@@ -298,12 +304,10 @@
 
     function deletePraxisById(id, event) {
       if (event) event.stopPropagation();
-      const list = getPraxenStorage().filter(p => p.id !== id);
-      savePraxenStorage(list);
+      savePraxenStorage(getPraxenStorage().filter(p => p.id !== id));
       renderModernPraxen();
     }
 
-    // Öffnet die iOS Kontakte-Vorschau direkt per Data-URI (funktioniert auch in iOS PWAs)
     function openInAppleContacts(name, fach, tel, event) {
       if (event) event.stopPropagation();
       const vcardLines = [
@@ -316,8 +320,7 @@
         'END:VCARD'
       ].filter(Boolean).join('\n');
 
-      const dataUri = 'data:text/vcard;charset=utf-8,' + encodeURIComponent(vcardLines);
-      window.location.href = dataUri;
+      window.location.href = 'data:text/vcard;charset=utf-8,' + encodeURIComponent(vcardLines);
     }
 
     function renderModernPraxen() {
@@ -326,7 +329,7 @@
       const list = getPraxenStorage();
 
       if (list.length === 0) {
-        container.innerHTML = '<p class="status-text" style="text-align:center; padding:12px 0;">Noch keine Arztpraxen gespeichert. Tippe oben rechts auf +.</p>';
+        container.innerHTML = '<p class="status-text text-center" style="padding:14px 0;">Noch keine Arztpraxen gespeichert. Tippe rechts auf +.</p>';
         return;
       }
 
@@ -351,15 +354,13 @@
           <div class="swipe-delete-action" onclick="deletePraxisById('${praxis.id}', event)">
             Löschen
           </div>
-          <div class="swipe-content praxis-card-modern">
-            <div class="praxis-main-info" onclick="openInAppleContacts('${safeName}', '${safeFach}', '${safeTel}', event)">
-              <div class="praxis-title-row">
+          <div class="swipe-content entry-glass-card">
+            <div class="entry-main" onclick="openInAppleContacts('${safeName}', '${safeFach}', '${safeTel}', event)">
+              <div class="entry-title-row">
                 <h3>${praxis.name}</h3>
-                ${praxis.fach ? `<span class="praxis-fach-tag">${praxis.fach}</span>` : ''}
+                ${praxis.fach ? `<span class="fach-pill">${praxis.fach}</span>` : ''}
               </div>
-
-              ${praxis.tel ? `<div class="praxis-tel-text">${praxis.tel}</div>` : ''}
-
+              ${praxis.tel ? `<div class="entry-subtext">${praxis.tel}</div>` : ''}
               <div class="gk-badge ${valid ? 'gk-valid' : 'gk-expired'}">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
                   <rect width="20" height="14" x="2" y="5" rx="2"/>
@@ -369,17 +370,16 @@
               </div>
             </div>
 
-            <div class="praxis-actions-col">
+            <div class="entry-actions">
               ${cleanTel ? `
-                <a href="tel:${cleanTel}" class="mini-glass-btn" title="Direkt anrufen" onclick="event.stopPropagation()">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <a href="tel:${cleanTel}" class="action-icon-btn" title="Anrufen" onclick="event.stopPropagation()">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
                   </svg>
                 </a>
               ` : ''}
-
-              <button type="button" class="mini-glass-btn check-btn" title="Karte heute eingelesen" onclick="updateCardDateToday('${praxis.id}', event)">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+              <button type="button" class="action-icon-btn ok-btn" title="Karte heute eingelesen" onclick="updateCardDateToday('${praxis.id}', event)">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
                   <polyline points="20 6 9 17 4 12"/>
                 </svg>
               </button>
@@ -392,12 +392,8 @@
       });
     }
 
-    // 5. Verbessertes iOS Swipe-to-Delete (reagiert zuverlässig auf horizontales Wischen)
     function attachSwipeGesture(el) {
-      let startX = 0;
-      let startY = 0;
-      let currentX = 0;
-      let swiping = false;
+      let startX = 0, startY = 0, currentX = 0, swiping = false;
 
       el.addEventListener('touchstart', (e) => {
         startX = e.touches[0].clientX;
@@ -409,22 +405,16 @@
       el.addEventListener('touchmove', (e) => {
         const dx = e.touches[0].clientX - startX;
         const dy = e.touches[0].clientY - startY;
-
-        if (!swiping && Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 8) {
-          swiping = true;
-        }
+        if (!swiping && Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 8) swiping = true;
         if (swiping && dx < 0 && dx > -120) {
           currentX = dx;
           el.style.transform = `translateX(${currentX}px)`;
         }
       }, { passive: true });
-       el.addEventListener('touchend', () => {
+
+      el.addEventListener('touchend', () => {
         el.style.transition = 'transform 0.25s cubic-bezier(0.2, 0.85, 0.3, 1)';
-        if (swiping && currentX < -40) {
-          el.style.transform = 'translateX(-88px)';
-        } else {
-          el.style.transform = 'translateX(0px)';
-        }
+        el.style.transform = (swiping && currentX < -40) ? 'translateX(-88px)' : 'translateX(0px)';
         currentX = 0;
         swiping = false;
       });
