@@ -1,0 +1,22 @@
+{
+  "name": "myDoc Gesundheit",
+  "short_name": "myDoc",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#c3cfe2",
+  "theme_color": "#007aff",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml"
+    }
+  ]
+}
