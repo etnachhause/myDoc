@@ -38,7 +38,6 @@ body {
   padding-bottom: calc(120px + env(safe-area-inset-bottom, 20px));
 }
 
-/* Liquid Glass Hauptkarte */
 .liquid-card {
   background: var(--glass-surface);
   backdrop-filter: blur(28px) saturate(190%);
@@ -52,43 +51,51 @@ body {
     inset 0 1.5px 1px var(--glass-highlight);
 }
 
-/* HEADER: Titel links, Schloss ganz rechts oben */
+/* HEADER: Rotes Schloss direkt rechts neben myDoc */
 .header-bar {
   display: flex;
-  justify-content: space-between;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.title-lock-inline {
+  display: inline-flex;
   align-items: center;
   gap: 12px;
 }
 
-.header-titles h1 {
+.title-lock-inline h1 {
   font-size: 28px;
   font-weight: 700;
   letter-spacing: -0.6px;
+  margin: 0;
 }
 
-.header-titles p {
+.header-bar p {
   font-size: 13px;
   opacity: 0.7;
+  margin: 0;
 }
 
 .lock-btn {
-  width: 48px;
-  height: 48px;
-  border-radius: 16px;
+  width: 40px;
+  height: 40px;
+  border-radius: 13px;
   border: 1px solid rgba(255, 255, 255, 0.85);
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  flex-shrink: 0;
   transition: all 0.25s ease;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08), inset 0 1px 1px #fff;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08), inset 0 1px 1px #fff;
 }
 
-/* Geschlossen = Schwarz */
+/* Gesperrt = Rotes Schloss */
 .lock-btn.state-locked {
-  background: rgba(255, 255, 255, 0.7);
-  color: #111111;
+  background: rgba(255, 59, 48, 0.2);
+  color: #ff3b30;
+  border-color: rgba(255, 59, 48, 0.5);
 }
 
 /* Entsperrt = Grünes offenes Schloss */
@@ -98,7 +105,7 @@ body {
   border-color: rgba(52, 199, 89, 0.55);
 }
 
-/* ÜBERSCHRIFT LINKS, GROSSER + BUTTON RECHTS DANEBEN */
+/* ÜBERSCHRIFT LINKS, GROSSER + BUTTON RECHTS */
 .title-with-add {
   display: flex;
   justify-content: space-between;
@@ -133,7 +140,6 @@ body {
   transform: scale(0.92);
 }
 
-/* GEORDNETES EINGABEFORMULAR (1 Feld pro Zeile, volle Breite) */
 .stacked-form {
   display: flex;
   flex-direction: column;
@@ -218,9 +224,7 @@ body {
 .hidden { display: none !important; }
 .app-view { display: none; }
 .app-view.active { display: block; }
-/* ================= EINDEUTIGE EINZEL-CARDS FÜR JEDEN EINTRAG ================= */
 .card-stack-list,
-.document-grid,
 .timeline-container {
   display: flex;
   flex-direction: column;
@@ -251,7 +255,6 @@ body {
   cursor: pointer;
 }
 
-/* Jeder Eintrag (Arzt, Medikament, Termin) hat seine eigene abgegrenzte Card */
 .entry-glass-card,
 .doc-card,
 .timeline-item {
@@ -307,7 +310,6 @@ body {
   margin-bottom: 8px;
 }
 
-/* Gesundheitskarten-Status (Grün / Rot) */
 .gk-badge {
   display: inline-flex;
   align-items: center;
@@ -401,7 +403,6 @@ body {
   font-weight: 700;
 }
 
-/* ================= SCHWEBENDE LIQUID GLASS DOCK ================= */
 .liquid-dock {
   position: fixed;
   bottom: calc(16px + env(safe-area-inset-bottom, 0px));
