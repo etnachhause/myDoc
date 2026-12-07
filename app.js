@@ -32,7 +32,7 @@ function loadAllData() {
   if (typeof renderDocuments === 'function') renderDocuments();
 }
 
-// --- 3. ECHTER PASSKEY-SCHUTZ (ROTES SCHLOSS -> GRÜNES SCHLOSS) ---
+// --- 3. PASSKEY-SCHUTZ (SCHLOSS DIREKT RECHTS NEBEN myDoc) ---
 let isUnlocked = false;
 
 function bufferToBase64(buffer) {
@@ -146,108 +146,131 @@ document.addEventListener('DOMContentLoaded', () => {
     lockBtn.addEventListener('click', handlePasskeyTap);
   }
 });
-// --- 4. REITER / TABS ---
-let currentTab = 'medikamente';
-function switchTab(tab) {
-  currentTab = tab;
-  document.getElementById('tab-medikamente').classList.toggle('active', tab === 'medikamente');
-  document.getElementById('tab-impfpass').classList.toggle('active', tab === 'impfpass');
-  document.getElementById('medikamente-only-fields').style.display = (tab === 'medikamente') ? 'flex' : 'none';
-  document.getElementById('storage-title').innerText = tab === 'medikamente' ? 'Medikamente' : 'Impfpass';
-  renderDocuments();
-}
-
-function updateFileLabel() {
-  const fi = document.getElementById('doc-file');
-  document.getElementById('file-chosen').innerText = fi.files.length > 0 ? fi.files[0].name : "Keine Datei ausgewählt";
-}
-
-// --- 5. DOKUMENTE SPEICHERN & RENDERN ---
-function saveDocument() {
-  const file = document.getElementById('doc-file').files[0];
-  if (currentTab === 'impfpass' && !file) return alert("Bitte Foto/PDF des Impfpasses wählen!");
-  if (currentTab === 'medikamente' && !file && !document.getElementById('med-name').value) return alert("Name eingeben oder Bild wählen!");
-
-  if (file) {
-    const reader = new FileReader();
-    reader.onload = (e) => executeSave(e.target.result, file.type, file.name);
-    reader.readAsDataURL(file);
-  } else {
-    executeSave(null, null, null);
+// --- 4. DATEI-LABEL HELFER ---
+function updateFileLabel(inputId, labelId) {
+  const fi = document.getElementById(inputId);
+  const lbl = document.getElementById(labelId);
+  if (fi && lbl) {
+    lbl.innerText = fi.files.length > 0 ? fi.files[0].name : "Keine Datei ausgewählt";
   }
 }
 
-function executeSave(fileData, fileType, fileName) {
-  const title = document.getElementById('med-name').value || (currentTab === 'impfpass' ? 'Impfschutznachweis' : 'Unbenannt');
+// --- 5. MEDIKAMENTE & IMPFPASS SPEICHERN UND RENDERN (MIT SWIPE-TO-DELETE) ---
+function saveCategoryDoc(category) {
+  const isMed = category === 'medikamente';
+  const fileInput = document.getElementById(isMed ? 'med-file' : 'impf-file');
+  const nameInput = document.getElementById(isMed ? 'med-name' : 'impf-name');
+  const file = fileInput ? fileInput.files[0] : null;
+
+  if (!isMed && !file && !nameInput.value.trim()) {
+    return alert("Bitte Foto/PDF wählen oder Bezeichnung eingeben!");
+  }
+  if (isMed && !file && !nameInput.value.trim()) {
+    return alert("Bitte Name eingeben oder Foto wählen!");
+  }
+
+  if (file) {
+    const reader = new FileReader();
+    reader.onload = (e) => executeCategorySave(category, e.target.result, file.type, file.name);
+    reader.readAsDataURL(file);
+  } else {
+    executeCategorySave(category, null, null, null);
+  }
+}
+
+function executeCategorySave(category, fileData, fileType, fileName) {
+  const isMed = category === 'medikamente';
+  const nameInput = document.getElementById(isMed ? 'med-name' : 'impf-name');
+  const title = nameInput.value.trim() || (isMed ? 'Medikament' : 'Impfnachweis');
 
   const newDoc = {
-    category: currentTab,
+    category,
     title,
     fileData,
     fileType,
     fileName,
-    notes: currentTab === 'medikamente' ? document.getElementById('med-notes').value : '',
-    time: currentTab === 'medikamente' ? document.getElementById('med-time').value : '',
-    amount: currentTab === 'medikamente' ? document.getElementById('med-amount').value : '',
+    notes: isMed ? document.getElementById('med-notes').value.trim() : '',
+    time: isMed ? document.getElementById('med-time').value : '',
+    amount: isMed ? document.getElementById('med-amount').value : '',
     dateAdded: new Date().toLocaleDateString('de-DE')
   };
 
   const tx = db.transaction(["documents"], "readwrite");
   tx.objectStore("documents").add(newDoc);
   tx.oncomplete = () => {
-    ['doc-file', 'med-name', 'med-notes', 'med-time', 'med-amount'].forEach(id => {
-      if (document.getElementById(id)) document.getElementById(id).value = '';
-    });
-    document.getElementById('file-chosen').innerText = 'Keine Datei ausgewählt';
+    if (isMed) {
+      ['med-file', 'med-name', 'med-notes', 'med-time', 'med-amount'].forEach(id => {
+        if (document.getElementById(id)) document.getElementById(id).value = '';
+      });
+      document.getElementById('med-file-chosen').innerText = 'Keine Datei ausgewählt';
+      toggleForm('form-meds');
+    } else {
+      ['impf-file', 'impf-name'].forEach(id => {
+        if (document.getElementById(id)) document.getElementById(id).value = '';
+      });
+      document.getElementById('impf-file-chosen').innerText = 'Keine Datei ausgewählt';
+      toggleForm('form-impfpass');
+    }
     renderDocuments();
   };
 }
 
 function renderDocuments() {
-  const container = document.getElementById('document-list');
-  if (!container || !db) return;
-  container.innerHTML = "";
-
+  if (!db) return;
   db.transaction(["documents"], "readonly").objectStore("documents").getAll().onsuccess = (e) => {
-    const docs = e.target.result.filter(d => d.category === currentTab);
-    if (docs.length === 0) {
-      container.innerHTML = `<p class="status-text text-center" style="padding:14px 0;">Keine Einträge vorhanden. Tippe rechts auf +.</p>`;
-      return;
-    }
-
-    docs.forEach(doc => {
-      const card = document.createElement('div');
-      card.className = 'doc-card';
-      let mediaHTML = doc.fileData
-        ? (doc.fileType.includes('image')
-            ? `<img src="${doc.fileData}">`
-            : `<div class="pdf-placeholder" onclick="openPDF('${doc.fileData}')">PDF öffnen</div>`)
-        : '';
-      let remHTML = (doc.category === 'medikamente' && doc.time)
-        ? `<div class="fach-pill" style="margin-top:4px; display:inline-block;">${doc.time} Uhr • ${doc.amount || 1} Stk.</div>`
-        : '';
-
-      card.innerHTML = `
-        <div class="doc-card-header">
-          <div>
-            <h3>${doc.title}</h3>
-            <small style="opacity:0.65;">${doc.dateAdded}</small><br>
-            ${remHTML}
-          </div>
-          <button class="btn-delete" onclick="deleteDocument(${doc.id}, '${doc.title.replace(/'/g, "\\'")}')">✕</button>
-        </div>
-        ${doc.notes ? `<p style="margin-top:8px; font-size:14px; opacity:0.85;">${doc.notes}</p>` : ''}
-        ${mediaHTML}
-      `;
-      container.appendChild(card);
-    });
+    const allDocs = e.target.result;
+    renderDocListToContainer(allDocs.filter(d => d.category === 'medikamente'), 'medikamente-list', 'medikamente');
+    renderDocListToContainer(allDocs.filter(d => d.category === 'impfpass'), 'impfpass-list', 'impfpass');
   };
 }
 
-function deleteDocument(id, title) {
-  if (confirm(`"${title}" löschen?`)) {
-    db.transaction(["documents"], "readwrite").objectStore("documents").delete(id).onsuccess = () => renderDocuments();
+function renderDocListToContainer(docs, containerId, category) {
+  const container = document.getElementById(containerId);
+  if (!container) return;
+  container.innerHTML = "";
+
+  if (docs.length === 0) {
+    container.innerHTML = `<p class="status-text text-center" style="padding:14px 0;">Keine Einträge vorhanden. Tippe rechts auf +.</p>`;
+    return;
   }
+
+  docs.forEach(doc => {
+    const wrapper = document.createElement('div');
+    wrapper.className = 'swipe-item-wrapper';
+
+    let mediaHTML = '';
+    if (doc.fileData) {
+      mediaHTML = doc.fileType && doc.fileType.includes('image')
+        ? `<img src="${doc.fileData}" class="doc-thumb">`
+        : `<button type="button" class="liquid-btn" style="margin-top:8px; padding:10px;" onclick="openPDF('${doc.fileData}')">PDF öffnen</button>`;
+    }
+
+    const remHTML = (category === 'medikamente' && doc.time)
+      ? `<div class="fach-pill" style="margin-top:6px; display:inline-block;">${doc.time} Uhr • ${doc.amount || 1} Stk.</div>`
+      : '';
+
+    wrapper.innerHTML = `
+      <div class="swipe-delete-action" onclick="deleteDocument(${doc.id})">Löschen</div>
+      <div class="swipe-content doc-card">
+        <div>
+          <h3>${doc.title}</h3>
+          <small style="opacity:0.65;">${doc.dateAdded}</small><br>
+          ${remHTML}
+          ${doc.notes ? `<p style="margin-top:8px; font-size:14px; opacity:0.85;">${doc.notes}</p>` : ''}
+          ${mediaHTML}
+        </div>
+      </div>
+    `;
+
+    container.appendChild(wrapper);
+    if (typeof attachSwipeGesture === 'function') {
+      attachSwipeGesture(wrapper.querySelector('.swipe-content'));
+    }
+  });
+}
+
+function deleteDocument(id) {
+  db.transaction(["documents"], "readwrite").objectStore("documents").delete(id).onsuccess = () => renderDocuments();
 }
 
 function openPDF(base64) {
@@ -255,7 +278,7 @@ function openPDF(base64) {
   if (w) w.document.write(`<iframe src="${base64}" width="100%" height="100%" style="border:0;"></iframe>`);
 }
 
-// --- 6. TIMELINE & TERMINE ---
+// --- 6. TERMINE: NUR DATUM & ARZT IN DER LISTE, POPUP BEIM DRAUFKLICKEN, SWIPE ZUM LÖSCHEN ---
 function confirmAndSaveEvent() {
   const praxis = document.getElementById('event-praxis').value.trim();
   const date = document.getElementById('event-date').value;
@@ -277,9 +300,7 @@ function confirmAndSaveEvent() {
 }
 
 function deleteAppointment(id) {
-  if (confirm("Termin löschen?")) {
-    db.transaction(["appointments"], "readwrite").objectStore("appointments").delete(id).onsuccess = () => renderTimeline();
-  }
+  db.transaction(["appointments"], "readwrite").objectStore("appointments").delete(id).onsuccess = () => renderTimeline();
 }
 
 function renderTimeline() {
@@ -306,21 +327,38 @@ function renderTimeline() {
         linePlaced = true;
       }
 
-      const item = document.createElement('div');
-      item.className = 'timeline-item';
       const dateFormatted = new Date(app.date).toLocaleDateString('de-DE');
+      const wrapper = document.createElement('div');
+      wrapper.className = 'swipe-item-wrapper';
 
-      item.innerHTML = `
-        <div class="timeline-content-wrapper" style="width:100%;">
-          <div>
+      wrapper.innerHTML = `
+        <div class="swipe-delete-action" onclick="deleteAppointment(${app.id})">Löschen</div>
+        <div class="swipe-content compact-list-card">
+          <div class="compact-card-left">
+            <span class="fach-pill">${dateFormatted}</span>
             <h3>${app.praxis}</h3>
-            <div style="font-size:13px; opacity:0.75; margin-top:2px;">${dateFormatted} • ${app.time} Uhr</div>
-            ${app.notes ? `<div style="font-size:13px; margin-top:4px;">${app.notes}</div>` : ''}
           </div>
-          <button class="btn-timeline-delete" onclick="deleteAppointment(${app.id})">✕</button>
+          <div class="compact-card-right">
+            <span class="chevron-icon">›</span>
+          </div>
         </div>
       `;
-      container.appendChild(item);
+
+      const cardEl = wrapper.querySelector('.swipe-content');
+      cardEl.addEventListener('click', () => {
+        if (cardEl.dataset.swiped === 'true') return;
+        const html = `
+          <div class="modal-info-row"><strong>Datum:</strong> ${dateFormatted}</div>
+          <div class="modal-info-row"><strong>Uhrzeit:</strong> ${app.time} Uhr</div>
+          <div class="modal-info-row"><strong>Vorbereitung / Notiz:</strong> ${app.notes || 'Keine Notizen hinterlegt'}</div>
+        `;
+        openDetailModal(app.praxis, html);
+      });
+
+      container.appendChild(wrapper);
+      if (typeof attachSwipeGesture === 'function') {
+        attachSwipeGesture(cardEl);
+      }
     });
   };
 }
