@@ -25,36 +25,92 @@ dbRequest.onsuccess = (e) => {
 
 function loadAllData() { renderTimeline(); renderDocuments(); renderDoctors(); }
 
-// --- 3. BIOMETRIE-SCHUTZ (FÜR PC OPTIMIERT) ---
+// --- 3. BIOMETRIE-SCHUTZ (MIT SCHLOSS-ICON OBEN RECHTS) ---
 let isUnlocked = false;
 
+function updateHeaderLockIcon(unlocked) {
+  const btn = document.getElementById('header-lock-btn');
+  const closedSvg = document.getElementById('lock-closed');
+  const openSvg = document.getElementById('lock-open');
+  if (!btn || !closedSvg || !openSvg) return;
+
+  if (unlocked) {
+    btn.classList.remove('state-locked');
+    btn.classList.add('state-unlocked');
+    closedSvg.classList.add('hidden');
+    openSvg.classList.remove('hidden');
+  } else {
+    btn.classList.remove('state-unlocked');
+    btn.classList.add('state-locked');
+    openSvg.classList.add('hidden');
+    closedSvg.classList.remove('hidden');
+  }
+}
+
 function lockAppVisuals() {
-  document.getElementById('auth-status').innerHTML = `⚠️ App gesperrt. <button onclick="unlockAppVisuals()" class="glass-button" style="width:auto; padding:5px 10px; margin:0 5px;">[PC-Test] Entsperren</button>`;
+  isUnlocked = false;
+  updateHeaderLockIcon(false);
 }
 
 function unlockAppVisuals() {
   isUnlocked = true;
-  document.getElementById('auth-status').innerText = "🟢 myDoc entsperrt.";
-  if (document.getElementById('btn-auth')) document.getElementById('btn-auth').innerText = "Schutz aktiv";
+  localStorage.setItem('myDoc_security_enabled', 'true');
+  updateHeaderLockIcon(true);
   loadAllData();
 }
 
 async function autoTriggerAuth() {
-  if (!window.PublicKeyCredential) return;
+  // Wenn bereits entsperrt, per Klick wieder sperren
+  if (isUnlocked) {
+    lockAppVisuals();
+    return;
+  }
+
+  if (!window.PublicKeyCredential) {
+    unlockAppVisuals();
+    return;
+  }
+
   try {
-    const challenge = new Uint8Array(32); window.crypto.getRandomValues(challenge);
+    const challenge = new Uint8Array(32);
+    window.crypto.getRandomValues(challenge);
+
     const credential = await navigator.credentials.create({
-      publicKey: { challenge, rp: { name: "myDoc App" }, user: { id: new Uint8Array([1,2,3,4]), name: "user", displayName: "Nutzer" }, pubKeyCredParams: [{ type: "public-key", alg: -7 }], timeout: 60000 }
+      publicKey: {
+        challenge,
+        rp: { name: "myDoc App" },
+        user: {
+          id: new Uint8Array([1, 2, 3, 4]),
+          name: "user@mydoc",
+          displayName: "myDoc Nutzer"
+        },
+        pubKeyCredParams: [
+          { type: "public-key", alg: -7 },
+          { type: "public-key", alg: -257 }
+        ],
+        authenticatorSelection: {
+          authenticatorAttachment: "platform",
+          userVerification: "required"
+        },
+        timeout: 60000
+      }
     });
-    if (credential) { localStorage.setItem('myDoc_security_enabled', 'true'); unlockAppVisuals(); }
+
+    if (credential) {
+      unlockAppVisuals();
+    }
   } catch (err) {
     console.error("Biometrie fehlgeschlagen:", err);
   }
 }
 
-if (document.getElementById('btn-auth')) {
-  document.getElementById('btn-auth').addEventListener('click', autoTriggerAuth);
-}
+// Verbindet das Schloss oben rechts direkt mit FaceID / TouchID
+document.addEventListener('DOMContentLoaded', () => {
+  const lockBtn = document.getElementById('header-lock-btn');
+  if (lockBtn) {
+    lockBtn.onclick = autoTriggerAuth;
+  }
+});
 // --- 4. REITER / TABS ---
 let currentTab = 'medikamente';
 function switchTab(tab) {
