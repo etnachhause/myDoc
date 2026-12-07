@@ -8,13 +8,12 @@
   <meta name="apple-mobile-web-app-title" content="myDoc">
   <title>myDoc</title>
 
-  <!-- WICHTIG: Hier wurden die fehlerhaften, zusammengeklebten Attribute repariert -->
   <link rel="stylesheet" href="style.css">
   <link rel="manifest" href="manifest.json">
 </head>
 <body>
 
-  <!-- iOS Safe Area Space für die Notch/Dynamic Island -->
+  <!-- iOS Safe Area Space -->
   <div class="status-bar-spacer"></div>
 
   <div class="app-container">
@@ -22,90 +21,149 @@
     <header class="glass-card header">
       <h1>myDoc</h1>
       <p>Deine Gesundheit im Blick</p>
-      <p id="auth-status" class="status-text" style="margin-top: 10px; font-weight: 600;"></p>
+      <p id="auth-status" class="status-text" style="margin-top: 8px; font-weight: 600;"></p>
     </header>
 
     <main>
-      <!-- Biometrie & App Schutz Einstellungen -->
-      <section id="auth-section" class="glass-card">
-        <h2>Sicherheit</h2>
-        <button id="btn-auth" class="glass-button">Mit TouchID / FaceID sichern</button>
-      </section>
-
-      <!-- Dokumenten-, Medikamenten- & Impfpassverwaltung -->
-      <section class="glass-card">
-        <div class="tab-bar">
-          <button id="tab-medikamente" class="tab-button active" onclick="switchTab('medikamente')">Medikamente</button>
-          <button id="tab-impfpass" class="tab-button" onclick="switchTab('impfpass')">Impfpass</button>
-        </div>
-
-        <div class="upload-form">
-          <div class="file-picker-wrapper">
-            <label for="doc-file" class="glass-button secondary">📸 Foto / PDF wählen</label>
-            <input type="file" id="doc-file" accept="image/*,application/pdf" style="display:none;" onchange="updateFileLabel()">
-            <span id="file-chosen" class="status-text">Keine Datei ausgewählt</span>
+      <!-- ================= TAB 1: MEDIKAMENTE & IMPFPASS ================= -->
+      <div id="view-meds" class="app-view active">
+        <section class="glass-card">
+          <div class="tab-bar">
+            <button id="tab-medikamente" class="tab-button active" onclick="switchTab('medikamente')">Medikamente</button>
+            <button id="tab-impfpass" class="tab-button" onclick="switchTab('impfpass')">Impfpass</button>
           </div>
 
-          <div id="medikamente-only-fields">
-            <input type="text" id="med-name" placeholder="Name des Medikaments (z. B. Ibuprofen)" class="glass-input">
-            <div style="display: flex; gap: 10px; margin-bottom: 10px;">
-              <input type="time" id="med-time" class="glass-input" style="margin-bottom:0; flex: 2;">
-              <input type="number" id="med-amount" placeholder="Anzahl" class="glass-input" style="margin-bottom:0; flex: 1;" min="0" step="0.5">
+          <button class="glass-button primary" onclick="toggleForm('form-meds')" style="margin-bottom: 12px;">
+            + Neues Medikament / Dokument
+          </button>
+
+          <div id="form-meds" class="upload-form hidden">
+            <div class="file-picker-wrapper">
+              <label for="doc-file" class="glass-button secondary">📸 Foto / PDF wählen</label>
+              <input type="file" id="doc-file" accept="image/*,application/pdf" style="display:none;" onchange="updateFileLabel()">
+              <span id="file-chosen" class="status-text">Keine Datei ausgewählt</span>
             </div>
-            <textarea id="med-notes" placeholder="Zusätzliche Notizen (z.B. Vor dem Essen einnehmen)" class="glass-input glass-textarea" rows="2"></textarea>
+
+            <div id="medikamente-only-fields">
+              <input type="text" id="med-name" placeholder="Name des Medikaments (z. B. Ibuprofen)" class="glass-input">
+              <div style="display: flex; gap: 10px; margin-bottom: 10px;">
+                <input type="time" id="med-time" class="glass-input" style="margin-bottom:0; flex: 2;">
+                <input type="number" id="med-amount" placeholder="Anzahl" class="glass-input" style="margin-bottom:0; flex: 1;" min="0" step="0.5">
+              </div>
+              <textarea id="med-notes" placeholder="Zusätzliche Notizen (z.B. Vor dem Essen einnehmen)" class="glass-input glass-textarea" rows="2"></textarea>
+            </div>
+
+            <button id="btn-save-doc" class="glass-button primary" onclick="saveDocument(); toggleForm('form-meds');">
+              In myDoc speichern
+            </button>
           </div>
+        </section>
 
-          <button id="btn-save-doc" class="glass-button primary" onclick="saveDocument()">In myDoc speichern</button>
-        </div>
-      </section>
+        <section class="glass-card">
+          <h2 id="storage-title">Gespeicherte Medikamente</h2>
+          <div id="document-list" class="document-grid"></div>
+        </section>
+      </div>
 
-      <!-- Medien-Anzeigebereich -->
-      <section class="glass-card">
-        <h2 id="storage-title">Gespeicherte Medikamente</h2>
-        <div id="document-list" class="document-grid"></div>
-      </section>
+      <!-- ================= TAB 2: TERMINE ================= -->
+      <div id="view-termine" class="app-view">
+        <section class="glass-card">
+          <button class="glass-button primary" onclick="toggleForm('form-termine')">
+            + Neuen Termin eintragen
+          </button>
 
-      <!-- Terminverwaltung & Timeline -->
-      <section class="glass-card">
-        <h2>Neuen Termin eintragen</h2>
-        <div class="timeline-form">
-          <input type="text" id="event-praxis" placeholder="Name der Arztpraxis" class="glass-input">
-          <input type="date" id="event-date" class="glass-input">
-          <input type="time" id="event-time" class="glass-input">
-          <input type="text" id="event-notes" placeholder="Vorbereitung (z.B. Nüchtern kommen)" class="glass-input">
-          <button id="btn-save-event" class="glass-button primary" onclick="confirmAndSaveEvent()">Termin speichern</button>
-        </div>
-      </section>
+          <div id="form-termine" class="timeline-form hidden" style="margin-top: 15px;">
+            <input type="text" id="event-praxis" placeholder="Name der Arztpraxis" class="glass-input">
+            <input type="date" id="event-date" class="glass-input">
+            <input type="time" id="event-time" class="glass-input">
+            <input type="text" id="event-notes" placeholder="Vorbereitung (z.B. Nüchtern kommen)" class="glass-input">
+            <button id="btn-save-event" class="glass-button primary" onclick="confirmAndSaveEvent(); toggleForm('form-termine');">
+              Termin speichern
+            </button>
+          </div>
+        </section>
 
-      <section class="glass-card">
-        <h2>Termin-Timeline</h2>
-        <div class="timeline-container" id="timeline-list"></div>
-      </section>
+        <section class="glass-card">
+          <h2>Termin-Timeline</h2>
+          <div class="timeline-container" id="timeline-list"></div>
+        </section>
+      </div>
 
-      <!-- Neue Arztpraxen hinzufügen -->
-      <section class="glass-card">
-        <h2>Neue Arztpraxis hinzufügen</h2>
-        <div class="praxis-form">
-          <input type="text" id="praxis-name" placeholder="Name der Praxis (z. B. Dr. Müller)" class="glass-input">
-          <input type="text" id="praxis-fach" placeholder="Fachrichtung (z. B. Zahnarzt)" class="glass-input">
-          <input type="tel" id="praxis-tel" placeholder="Telefonnummer" class="glass-input">
-          <button id="btn-save-praxis" class="glass-button primary">Praxis in myDoc sichern</button>
-        </div>
-      </section>
+      <!-- ================= TAB 3: ÄRZTE ================= -->
+      <div id="view-aerzte" class="app-view">
+        <section class="glass-card">
+          <button class="glass-button primary" onclick="toggleForm('form-aerzte')">
+            + Neue Arztpraxis hinzufügen
+          </button>
 
-      <!-- Arztpraxen Liste -->
-      <section class="glass-card">
-        <h2>Meine Arztpraxen</h2>
-        <div id="praxis-list" class="praxis-grid"></div>
-      </section>
+          <div id="form-aerzte" class="praxis-form hidden" style="margin-top: 15px;">
+            <input type="text" id="praxis-name" placeholder="Name der Praxis (z. B. Dr. Müller)" class="glass-input">
+            <input type="text" id="praxis-fach" placeholder="Fachrichtung (z. B. Zahnarzt)" class="glass-input">
+            <input type="tel" id="praxis-tel" placeholder="Telefonnummer" class="glass-input">
+            <!-- WICHTIG: onclick ergänzt, falls in app.js kein EventListener hängt -->
+            <button id="btn-save-praxis" class="glass-button primary" onclick="if(typeof savePraxis === 'function') savePraxis(); toggleForm('form-aerzte');">
+              Praxis in myDoc sichern
+            </button>
+          </div>
+        </section>
 
-      <!-- Native Verlinkungen -->
-      <section class="glass-card text-center">
-        <h2>Apple System-Links</h2>
-        <a href="x-apple-health://" class="glass-button health-btn">Apple Health & Notfallpass</a>
-      </section>
+        <section class="glass-card">
+          <h2>Meine Arztpraxen</h2>
+          <div id="praxis-list" class="praxis-grid"></div>
+        </section>
+      </div>
+
+      <!-- ================= TAB 4: MEHR & SYSTEM ================= -->
+      <div id="view-mehr" class="app-view">
+        <section id="auth-section" class="glass-card">
+          <h2>Sicherheit</h2>
+          <button id="btn-auth" class="glass-button">Mit TouchID / FaceID sichern</button>
+        </section>
+
+        <section class="glass-card text-center">
+          <h2>Apple System-Links</h2>
+          <a href="x-apple-health://" class="glass-button health-btn">Apple Health & Notfallpass</a>
+        </section>
+      </div>
     </main>
   </div>
+
+  <!-- ================= FESTE UNTERE TAB-LEISTE ================= -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" onclick="switchMainView('view-meds', this)">
+      <span class="nav-icon">💊</span>
+      <span class="nav-label">Medikamente</span>
+    </button>
+    <button class="nav-item" onclick="switchMainView('view-termine', this)">
+      <span class="nav-icon">📅</span>
+      <span class="nav-label">Termine</span>
+    </button>
+    <button class="nav-item" onclick="switchMainView('view-aerzte', this)">
+      <span class="nav-icon">🩺</span>
+      <span class="nav-label">Ärzte</span>
+    </button>
+    <button class="nav-item" onclick="switchMainView('view-mehr', this)">
+      <span class="nav-icon">⚙️</span>
+      <span class="nav-label">Mehr</span>
+    </button>
+  </nav>
+
+  <!-- Inline-Helfer für Tab-Wechsel & Formulare -->
+  <script>
+    function switchMainView(viewId, btn) {
+      document.querySelectorAll('.app-view').forEach(v => v.classList.remove('active'));
+      document.getElementById(viewId).classList.add('active');
+
+      document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function toggleForm(formId) {
+      const form = document.getElementById(formId);
+      form.classList.toggle('hidden');
+    }
+  </script>
 
   <script src="app.js"></script>
 </body>
