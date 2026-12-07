@@ -19,9 +19,12 @@
 
     <!-- HEADER: Titel links, großes Schloss-Icon ganz rechts oben -->
     <header class="liquid-card header-bar">
-      <div class="header-titles">
+         <div class="header-titles">
         <h1>myDoc</h1>
         <p>Deine Gesundheit im Blick</p>
+        <p id="auth-status" class="status-text" style="margin-top:4px;"></p>
+        <button type="button" id="btn-auth" class="hidden">Entsperren</button>
+      </div>
       </div>
       <button type="button" id="header-lock-btn" class="lock-btn state-locked" onclick="triggerAuthToggle()" aria-label="App entsperren">
         <!-- Schwarzes geschlossenes Schloss -->
